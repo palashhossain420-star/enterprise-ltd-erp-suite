@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { after, before, describe, it } from 'node:test';
+import { createApp } from '../src/app';
+
+let server: http.Server;
+let baseUrl = '';
+let adminToken = '';
+let auditorToken = '';
+
+async function request(path: string, options: RequestInit = {}) {
+  const res = await fetch(`${baseUrl}${path}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+  });
+  const data = await res.json();
+  return { status: res.status, data };
+}
+
+before(async () => {
+  const app = createApp();
+  server = http.createServer(app);
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve());
+  });
+  const addr = server.address();
+  assert(addr && typeof addr === 'object');
+  baseUrl = `http://127.0.0.1:${addr.port}/api/v1`;
+});
+
+after(async () => {
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+});
+
+describe('ENTERPRISE LTD. ERP API — Phase 2 Integration Suite', () => {
+  it('authenticates SUPER_ADMIN and AUDITOR via JWT + bcrypt', async () => {
+    const adminLogin = await request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'admin@enterprise-ltd.com', password: 'Enterprise@2026' }),
+    });
+    assert.equal(adminLogin.status, 200);
+    assert.ok(adminLogin.data.token);
+    assert.equal(adminLogin.data.user.role_code, 'SUPER_ADMIN');
+    adminToken = adminLogin.data.token;
+
+    const auditorLogin = await request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'auditor@enterprise-ltd.com', password: 'Enterprise@2026' }),
+    });
+    assert.equal(auditorLogin.status, 200);
+    assert.equal(auditorLogin.data.user.role_code, 'AUDITOR');
+    auditorToken = auditorLogin.data.token;
+  });
+
+  it('verifies exact 8 seeded balanced GL vouchers totaling $1,120,850.00 DR/CR (Diff: $0.00)', async () => {
+    const res = await request('/gl/vouchers', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.data.summary.count, 8);
+    assert.equal(res.data.summary.total_debit_usd, 1120850);
+    assert.equal(res.data.summary.total_credit_usd, 1120850);
+    assert.equal(res.data.summary.diff_usd, 0);
+    assert.equal(res.data.summary.is_balanced, true);
+  });
+
+  it('enforces RBAC by blocking AUDITOR from creating GL vouchers', async () => {
+    const res = await request('/gl/vouchers', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${auditorToken}` },
+      body: JSON.stringify({
+        company_id: '10000000-0000-0000-0000-000000000001',
+        voucher_type: 'JV',
+        voucher_date: '2026-04-18',
+        narration: 'Unauthorized auditor entry attempt',
+        lines: [
+          { account_id: '40000000-0000-0000-0000-000000000001', description: 'DR', debit_amount: 100, credit_amount: 0 },
+          { account_id: '40000000-0000-0000-0000-000000000008', description: 'CR', debit_amount: 0, credit_amount: 100 },
+        ],
+      }),
+    });
+    assert.equal(res.status, 403);
+  });
+
+  it('rejects unbalanced GL voucher transition out of DRAFT and allows balanced DRAFT -> CHECKED -> APPROVED -> POSTED', async () => {
+    // 1. Create unbalanced DRAFT voucher
+    const unbalanced = await request('/gl/vouchers', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        company_id: '10000000-0000-0000-0000-000000000001',
+        voucher_no: 'JV-2026-UNBAL-1',
+        voucher_type: 'JV',
+        voucher_date: '2026-04-18',
+        narration: 'Intentional unbalanced draft test',
+        lines: [
+          { account_id: '40000000-0000-0000-0000-000000000001', description: 'DR side', debit_amount: 5000, credit_amount: 0 },
+          { account_id: '40000000-0000-0000-0000-000000000008', description: 'CR side', debit_amount: 0, credit_amount: 4500 },
+        ],
+      }),
+    });
+    assert.equal(unbalanced.status, 201);
+
+    const blockedTransition = await request(`/gl/vouchers/${unbalanced.data.voucher.id}/transition`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ next_status: 'CHECKED' }),
+    });
+    assert.equal(blockedTransition.status, 422);
+
+    // 2. Create balanced DRAFT voucher and walk full Maker-Checker lifecycle
+    const balanced = await request('/gl/vouchers', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        company_id: '10000000-0000-0000-0000-000000000001',
+        voucher_no: 'JV-2026-BAL-1',
+        voucher_type: 'JV',
+        voucher_date: '2026-04-18',
+        narration: 'Balanced test voucher lifecycle',
+        lines: [
+          { account_id: '40000000-0000-0000-0000-000000000001', description: 'DR cash', debit_amount: 2500, credit_amount: 0 },
+          { account_id: '40000000-0000-0000-0000-000000000008', description: 'CR revenue', debit_amount: 0, credit_amount: 2500 },
+        ],
+      }),
+    });
+    assert.equal(balanced.status, 201);
+    const id = balanced.data.voucher.id;
+
+    for (const next_status of ['CHECKED', 'APPROVED', 'POSTED']) {
+      const step = await request(`/gl/vouchers/${id}/transition`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({ next_status }),
+      });
+      assert.equal(step.status, 200);
+      assert.equal(step.data.voucher.status, next_status);
+    }
+
+    // 3. Posted voucher must be immutable
+    const postMutation = await request(`/gl/vouchers/${id}/transition`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ next_status: 'REJECTED' }),
+    });
+    assert.equal(postMutation.status, 422);
+  });
+
+  it('computes Bangladesh RMG 2023 Gazette payroll accurately (12,500 BDT Min Gross + OT + Bonus)', async () => {
+    const res = await request('/hrm/payroll/calculate', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        policy_code: 'BD_RMG_2023',
+        ot_hours: 20,
+        eligible_for_attendance_bonus: true,
+      }),
+    });
+    assert.equal(res.status, 200);
+    const calc = res.data.calculation;
+    assert.equal(calc.basicBdt, 6700);
+    assert.equal(calc.houseRentBdt, 3350);
+    assert.equal(calc.medicalBdt, 750);
+    assert.equal(calc.conveyanceBdt, 450);
+    assert.equal(calc.foodBdt, 1250);
+    assert.equal(calc.grossBdt, 12500);
+    assert.equal(calc.attendanceBonusBdt, 1000);
+    assert.equal(calc.maternityLeaveDays, 120);
+    const expectedOt = Number(((6700 / 208) * 2 * 20).toFixed(2));
+    assert.equal(calc.otPayBdt, expectedOt);
+    assert.equal(calc.netPayableBdt, Number((12500 + expectedOt + 1000).toFixed(2)));
+  });
+
+  it('returns all 34 ERP modules, 9 production sections, and immutable audit logs', async () => {
+    const mods = await request('/modules', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(mods.status, 200);
+    assert.equal(mods.data.total, 34);
+
+    const secs = await request('/production/sections', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(secs.status, 200);
+    assert.equal(secs.data.sections.length, 9);
+
+    const audit = await request('/system/audit-logs', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(audit.status, 200);
+    assert.equal(audit.data.immutable, true);
+    assert.ok(audit.data.count >= 5);
+  });
+});

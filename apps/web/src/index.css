@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #f5f7fa;
+    color: #1d1d1f;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Enforce >=16px inputs on mobile to prevent iOS Safari zoom */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-2xl border border-white/75 bg-white/80 backdrop-blur-xl shadow-glass transition-all duration-200;
+  }
+
+  .glass-card-interactive {
+    @apply glass-card hover:bg-white/95 hover:shadow-glass-hover hover:-translate-y-0.5;
+  }
+
+  .glass-bar {
+    @apply border-b border-slate-200/70 bg-white/75 backdrop-blur-2xl;
+  }
+
+  .erp-table-wrap {
+    @apply w-full overflow-x-auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .erp-input {
+    @apply w-full rounded-xl border border-slate-200/90 bg-white/90 px-3 py-2 text-sm text-[#1d1d1f] placeholder:text-slate-400 focus:border-[#0071e3] focus:outline-none focus:ring-2 focus:ring-[#0071e3]/20;
+  }
+
+  .erp-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#0071e3] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#0062c4] active:scale-[0.99] disabled:opacity-50;
+  }
+
+  .erp-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-3.5 py-2 text-sm font-medium text-[#1d1d1f] transition hover:bg-slate-50 active:scale-[0.99] disabled:opacity-50;
+  }
+}
+
+/* Print Studio @page rules for CR80 PVC ID, A4, Legal, 80mm Thermal, and 50x25mm Barcode */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-cr80 {
+    width: 85.6mm;
+    height: 53.98mm;
+    page-break-after: always;
+  }
+  .print-a4 {
+    width: 210mm;
+    min-height: 297mm;
+  }
+  .print-legal {
+    width: 355.6mm;
+    min-height: 215.9mm;
+  }
+  .print-thermal-80 {
+    width: 80mm;
+  }
+  .print-barcode-5025 {
+    width: 50mm;
+    height: 25mm;
+  }
+}

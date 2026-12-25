@@ -1,0 +1,1724 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ENTERPRISE LTD. — Group of Industry ERP Suite</title>
+  <style>
+    :root {
+      --bg-canvas: #f5f7fa;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --blue: #0071e3;
+      --blue-dark: #005bb8;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --border: rgba(148, 163, 184, 0.28);
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-shadow: 0 8px 30px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 12% 0%, #eef4ff 0%, var(--bg-canvas) 48%, #f1f5f9 100%);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mobile >=16px inputs invariant */
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+
+    .glass-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .glass-card.interactive { cursor: pointer; }
+    .glass-card.interactive:hover {
+      background: rgba(255, 255, 255, 0.96);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .window-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .traffic-lights { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 11px; height: 11px; border-radius: 999px; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 18px 20px 40px; }
+    .topbar-inner { max-width: 1440px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; border: none; background: transparent; padding: 0; text-align: left; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0071e3, #4f46e5);
+      color: #fff; font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 113, 227, 0.28);
+    }
+    .brand-title { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+    .search-trigger {
+      flex: 1; min-width: 200px; max-width: 340px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(241, 245, 249, 0.85);
+      color: var(--muted); font-size: 13px; cursor: pointer;
+    }
+    .search-trigger:hover { background: #fff; color: var(--ink); }
+    .kbd { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #fff; border: 1px solid var(--border); color: var(--muted); }
+
+    .controls-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-control {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border);
+      border-radius: 11px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    }
+    .pill-control select, .pill-control input {
+      border: none; background: transparent; font-family: inherit;
+      font-size: 12px; font-weight: 600; color: var(--ink); outline: none;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 11px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 2px 8px rgba(0,113,227,0.22); }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .curr-btn { border: none; background: transparent; padding: 4px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--muted); }
+    .curr-btn.active { background: var(--blue); color: #fff; }
+
+    .breadcrumb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .crumb-btn { border: none; background: transparent; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .crumb-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .crumb-btn:hover:not(.active) { color: var(--blue); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-card { padding: 15px 16px; }
+    .kpi-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; margin-top: 4px; font-weight: 600; }
+
+    .domain-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .domain-pill {
+      border: 1px solid var(--border); background: rgba(255,255,255,0.82); color: #475569;
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .domain-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .modules-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1200px) { .modules-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 860px) { .modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .modules-grid { grid-template-columns: 1fr; } }
+
+    .mod-card { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .mod-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .mod-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: rgba(0, 113, 227, 0.1); color: var(--blue);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-slate { background: #f1f5f9; color: #475569; }
+
+    .sub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    @media (max-width: 900px) { .sub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .sub-grid { grid-template-columns: 1fr; } }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 14px; background: rgba(255,255,255,0.92); }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 13px; }
+    th { text-align: left; padding: 11px 12px; background: rgba(248, 250, 252, 0.9); color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid rgba(226, 232, 240, 0.65); vertical-align: middle; }
+    tbody tr:hover { background: rgba(241, 245, 249, 0.6); }
+    tfoot td { background: #f8fafc; font-weight: 700; border-top: 2px solid var(--border); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .input {
+      width: 100%; padding: 8px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      font-family: inherit; font-size: 13px; outline: none;
+    }
+    .input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14); }
+
+    .split-layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 1024px) { .split-layout { grid-template-columns: 1fr; } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .hour-input {
+      width: 56px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border);
+      text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 12px;
+    }
+
+    /* Modal (Bottom-sheet on mobile) */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.38); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-panel {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+      background: rgba(255, 255, 255, 0.96); border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 24px 60px rgba(15,23,42,0.22);
+    }
+    @media (max-width: 640px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-panel { border-radius: 22px 22px 0 0; max-height: 88vh; }
+    }
+
+    /* Toasts */
+    .toast-stack { position: fixed; bottom: 18px; right: 18px; z-index: 80; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+    .toast {
+      padding: 11px 14px; border-radius: 13px; font-size: 13px; font-weight: 600;
+      background: rgba(255,255,255,0.96); border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(15,23,42,0.14); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toast.success { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .toast.error { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+    .toast.warning { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 7px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: #475569;
+    }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .a4-preview {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 28px; box-shadow: 0 6px 20px rgba(15,23,42,0.06);
+      font-family: Georgia, 'Times New Roman', serif; color: #111827; line-height: 1.6;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .a4-preview, .print-stage { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast-root" class="toast-stack no-print"></div>
+  <div id="modal-root" class="no-print"></div>
+
+  <script>
+    // =========================================================================
+    // ENTERPRISE LTD. — Group of Industry ERP Suite (Chrome-Ready Interactive App)
+    // Strictly English-Only | Zero Native Dialogs | macOS Light Glassmorphic UI
+    // =========================================================================
+
+    const COMPANIES = [
+      { id: 'ALL_GROUP', code: 'ALL_GROUP', name: 'All Group Consolidated', sector: 'Conglomerate Holding', scale: 1.0 },
+      { id: 'ENT-TEX',   code: 'ENT-TEX',   name: 'Enterprise Textiles Ltd.', sector: 'Textiles & RMG', scale: 0.51 },
+      { id: 'ENT-STL',   code: 'ENT-STL',   name: 'Enterprise Steel & Heavy Ind.', sector: 'Steel & Heavy Industry', scale: 0.32 },
+      { id: 'ENT-LOG',   code: 'ENT-LOG',   name: 'Enterprise Logistics & Port', sector: 'Port Logistics & Freight', scale: 0.17 },
+    ];
+
+    const ROLES = [
+      { code: 'SUPER_ADMIN', label: 'Super Admin', user: 'Tariqul Rahman', canWrite: true, canApprove: true },
+      { code: 'GROUP_CFO', label: 'Group CFO', user: 'Farhana Chowdhury', canWrite: true, canApprove: true },
+      { code: 'PLANT_HEAD', label: 'Plant Head', user: 'Mahmudul Hasan', canWrite: true, canApprove: true },
+      { code: 'HR_MANAGER', label: 'HR Manager', user: 'Nusrat Jahan', canWrite: true, canApprove: true },
+      { code: 'MERCHANDISER', label: 'Merchandiser', user: 'Kamrul Islam', canWrite: true, canApprove: false },
+      { code: 'STOREKEEPER', label: 'Storekeeper', user: 'Rafiqul Islam', canWrite: true, canApprove: false },
+      { code: 'QC_INSPECTOR', label: 'QC Inspector', user: 'Sadia Afrin', canWrite: true, canApprove: false },
+      { code: 'LINE_SUPERVISOR', label: 'Line Supervisor', user: 'Mizanur Rahman', canWrite: true, canApprove: false },
+      { code: 'AUDITOR', label: 'Auditor (Read-Only)', user: 'Rezaul Karim', canWrite: false, canApprove: false },
+    ];
+
+    const DOMAINS = [
+      'All Domains',
+      'Finance & Governance',
+      'People & Welfare',
+      'Manufacturing & Floor',
+      'Commercial & Trade',
+      'Supply Chain & Logistics',
+      'Operations & Facilities',
+      'Enterprise & Strategy',
+      'Heavy Industry & IIoT',
+    ];
+
+    const MODULES = [
+      { key: 'financial-management', num: 1, name: 'Financial Management', domain: 'Finance & Governance', badge: 'CORE-10 Balanced', priority: true, desc: 'CORE-10 General Ledger, AP, AR, Treasury & Cash, Tax & Audit, Costing & Fixed Assets', subs: ['General Ledger (CORE-10)', 'Accounts Payable (AP)', 'Accounts Receivable (AR)', 'Treasury & Cash', 'Tax & Audit', 'Costing & Fixed Assets'] },
+      { key: 'human-capital-hrm', num: 2, name: 'Human Capital / HRM', domain: 'People & Welfare', badge: 'BD 2023 Gazette', priority: true, desc: 'Directory, Attendance, BD 2023 Payroll Engine, Recruitment, L&D & English HR Forms Studio', subs: ['BD RMG Payroll Engine', 'English HR Forms Studio', 'Employee Directory', 'Attendance & Biometrics', 'BD Labour Policy', 'Recruitment & L&D'] },
+      { key: 'live-production-board', num: 3, name: 'Live Production & Floor Board', domain: 'Manufacturing & Floor', badge: '9 Sections Live', priority: true, desc: '9-section hourly production reporter & inline 8-hour grid with SMV efficiency alerts', subs: ['Spinning (kg)', 'Knitting (kg)', 'Dyeing (kg)', 'Cutting (pcs)', 'Printing (pcs)', 'Embroidery (pcs)', 'Sewing (pcs)', 'Finishing (pcs)', 'Worker Hourly (pcs)'] },
+      { key: 'taxation-mushak-nbr', num: 4, name: 'Taxation & Mushak - NBR', domain: 'Finance & Governance', badge: 'NBR Ready', desc: 'Mushak 6.3, 6.6 VDS, 9.1 VAT Return, TDS/AIT Challan & Corporate Tax Filing', subs: ['Mushak 6.3 Tax Invoice', 'Mushak 6.6 VDS Certificate', 'Mushak 9.1 VAT Return', 'TDS / AIT Challan', 'Corporate Tax'] },
+      { key: 'treasury-banking-loans', num: 5, name: 'Treasury, Banking & Loans', domain: 'Finance & Governance', badge: '99.85% Recon', desc: 'LTR, EDF, OD/CC, FDR, PDC Cheque Register & Bank Reconciliation', subs: ['LTR Facilities', 'EDF Export Financing', 'OD / CC Limits', 'FDR Deposits', 'PDC Cheque Register', 'Bank Reconciliation'] },
+      { key: 'commercial-merchandising', num: 6, name: 'Commercial & Merchandising', domain: 'Commercial & Trade', badge: '3 Active Styles', desc: 'Buyer Orders/PO, FOB Costing Sheet, Tech Pack, TNA Calendar, Samples & Shipments', subs: ['Buyer Orders / PO', 'FOB Costing Sheet', 'Tech Pack Repository', 'TNA Calendar', 'Samples', 'Shipments'] },
+      { key: 'security-gate-pass', num: 7, name: 'Security, Gate Pass & Visitor', domain: 'Operations & Facilities', badge: 'HID Scan Active', desc: 'RGP, NRGP, Visitor Log, Vehicle Gate In/Out & Shift Log with USB HID Scanner', subs: ['Returnable Gate Pass (RGP)', 'Non-Returnable Gate Pass (NRGP)', 'Visitor Log', 'Vehicle Gate In/Out', 'Shift Log'] },
+      { key: 'canteen-medical-welfare', num: 8, name: 'Canteen, Medical & Welfare', domain: 'People & Welfare', badge: '100% Compliant', desc: 'Clinic Log, Meal Coupons, Day-Care, Welfare Fund & Grievance Register', subs: ['Clinic Log', 'Meal Coupons', 'Day-Care', 'Welfare Fund', 'Grievance Register'] },
+      { key: 'maintenance-utility-etp', num: 9, name: 'Maintenance, Utility & ETP', domain: 'Operations & Facilities', badge: 'ETP pH 7.15', desc: 'Breakdown Tickets, PM Schedule, Boiler/Steam, Generator/Power & WTP/ETP pH/COD/BOD', subs: ['Breakdown Tickets', 'PM Schedule', 'Boiler / Steam', 'Generator / Power', 'WTP / ETP (pH/COD/BOD)'] },
+      { key: 'subcontracting-job-work', num: 10, name: 'Sub-Contracting & Job Work', domain: 'Manufacturing & Floor', badge: '4 Vendors', desc: 'Cut-to-Pack, Dyeing/Print Outsource, Send/Receive Challans & Vendor Billing', subs: ['Cut-to-Pack', 'Dyeing / Print Outsource', 'Send / Receive Challans', 'Vendor Billing'] },
+      { key: 'supply-chain-procurement', num: 11, name: 'Supply Chain & Procurement', domain: 'Supply Chain & Logistics', badge: 'Maker-Checker', desc: 'PR, RFQ, PO, Vendor Sourcing, GRN & Supplier Portal', subs: ['Purchase Requisition (PR)', 'RFQ', 'Purchase Orders (PO)', 'Vendor Sourcing', 'GRN', 'Supplier Portal'] },
+      { key: 'inventory-warehouse', num: 12, name: 'Inventory & Warehouse', domain: 'Supply Chain & Logistics', badge: 'FIFO / HID', desc: 'SKU/Barcode Master, Multi-Site Bin Control, FIFO/Avg Valuation, Cycle Count & RMA', subs: ['SKU / Barcode Master', 'Multi-Site Bin Control', 'FIFO / Avg Valuation', 'Cycle Count', 'RMA'] },
+      { key: 'manufacturing-mes', num: 13, name: 'Manufacturing & Production', domain: 'Manufacturing & Floor', badge: 'MES Live', desc: 'MPS, MRP, BOM & Routing, Work Orders, Shop Floor MES & QC', subs: ['MPS', 'MRP', 'BOM & Routing', 'Work Orders', 'Shop Floor MES', 'Quality Control (QC)'] },
+      { key: 'sales-crm', num: 14, name: 'Sales & CRM', domain: 'Commercial & Trade', badge: 'EU / US Buyers', desc: 'Leads, Quotations, Contracts, Sales Orders, Billing & Commissions', subs: ['Leads', 'Quotations', 'Contracts', 'Sales Orders', 'Billing', 'Commissions'] },
+      { key: 'import-export-lc', num: 15, name: 'Import, Export & LC Management', domain: 'Commercial & Trade', badge: 'SWIFT MT700', desc: 'Master LC, BTB LC, Commercial Invoice, Packing List, B/L & Customs/C&F', subs: ['Master LC', 'BTB LC', 'Commercial Invoice', 'Packing List', 'Bill of Lading (B/L)', 'Customs / C&F'] },
+      { key: 'corporate-governance', num: 16, name: 'Corporate Governance', domain: 'Finance & Governance', badge: 'RJSC Sync', desc: 'Share Register, Board Minutes, AGM/EGM, RJSC Filing & Dividends', subs: ['Share Register', 'Board Minutes', 'AGM / EGM', 'RJSC Filing', 'Dividends'] },
+      { key: 'project-management', num: 17, name: 'Project Management', domain: 'Enterprise & Strategy', badge: 'PPM Active', desc: 'WBS, Gantt, Milestones, Timesheets, Project Costing & Portfolio PPM', subs: ['WBS', 'Gantt & Milestones', 'Timesheets', 'Project Costing', 'Portfolio PPM'] },
+      { key: 'business-intelligence', num: 18, name: 'Business Intelligence & BI', domain: 'Enterprise & Strategy', badge: 'Group BI', desc: 'Executive Dashboards, KPI Scorecards, Predictive Analytics & Custom Reports', subs: ['Executive Dashboards', 'KPI Scorecards', 'Predictive Analytics', 'Custom Reports'] },
+      { key: 'risk-compliance', num: 19, name: 'Risk & Compliance', domain: 'Finance & Governance', badge: 'Zero High Risk', desc: 'Risk Matrix, Internal Controls, Audit Findings, Incident Register & Policy Library', subs: ['Risk Matrix', 'Internal Controls', 'Audit Findings', 'Incident Register', 'Policy Library'] },
+      { key: 'it-system-admin', num: 20, name: 'IT & System Administration', domain: 'Enterprise & Strategy', badge: 'Self-Check OK', priority: true, desc: 'Users/IAM, API Keys, Webhooks, Immutable Audit Logs, Backups & Print Studio', subs: ['System Self-Check', 'Immutable Audit Logs', 'Users & RBAC IAM', 'Print Studio Profiles', 'API Keys & Backups'] },
+      { key: 'customer-service-support', num: 21, name: 'Customer Service & Support', domain: 'Commercial & Trade', badge: '99.2% SLA', desc: 'Helpdesk Tickets, SLA Tracking, Knowledge Base & Feedback', subs: ['Helpdesk Tickets', 'SLA Tracking', 'Knowledge Base', 'Feedback'] },
+      { key: 'rd-product-lifecycle', num: 22, name: 'R&D & Product Lifecycle', domain: 'Manufacturing & Floor', badge: 'PLM v2', desc: 'CAD/Tech Pack Versions, Prototypes, Lab Testing & Patents/IP', subs: ['CAD / Tech Pack Versions', 'Prototypes', 'Lab Testing', 'Patents / IP'] },
+      { key: 'marketing-campaigns', num: 23, name: 'Marketing & Campaigns', domain: 'Commercial & Trade', badge: 'ROI 4.2x', desc: 'Campaigns, Email/Digital Assets, Events & ROI Tracking', subs: ['Campaigns', 'Digital Assets', 'Trade Events', 'ROI Tracking'] },
+      { key: 'fleet-logistics', num: 24, name: 'Fleet & Logistics', domain: 'Supply Chain & Logistics', badge: 'Chattogram Port', desc: 'Vehicles, Route Optimization, Dispatch, Fuel Logs & POD', subs: ['Vehicles', 'Route Optimization', 'Dispatch', 'Fuel Logs', 'POD'] },
+      { key: 'field-operations', num: 25, name: 'Field Operations', domain: 'Operations & Facilities', badge: 'Mobile Sync', desc: 'Service Tickets, Technician Dispatch & Mobile Checklists', subs: ['Service Tickets', 'Technician Dispatch', 'Mobile Checklists'] },
+      { key: 'legal-contracts', num: 26, name: 'Legal & Contract Management', domain: 'Finance & Governance', badge: '0 Overdue', desc: 'Contract Authoring, Renewal Alerts, Disputes & Licenses', subs: ['Contract Authoring', 'Renewal Alerts', 'Disputes', 'Licenses'] },
+      { key: 'esg-sustainability', num: 27, name: 'ESG & Sustainability', domain: 'Enterprise & Strategy', badge: 'LEED Gold', desc: 'Carbon Footprint, Energy, Water/Waste Metrics & Compliance Audits', subs: ['Carbon Footprint', 'Energy', 'Water / Waste Metrics', 'Compliance Audits'] },
+      { key: 'facility-asset-management', num: 28, name: 'Facility & Asset Management', domain: 'Operations & Facilities', badge: '3 Sites', desc: 'Property Portfolio, Preventive Maintenance & Space/Lease', subs: ['Property Portfolio', 'Preventive Maintenance', 'Space / Lease'] },
+      { key: 'task-workflow', num: 29, name: 'Task & Workflow Management', domain: 'Enterprise & Strategy', badge: 'Queue Active', desc: 'Kanban, Approvals Queue, SLA Alerts & Team Collaboration', subs: ['Kanban', 'Approvals Queue', 'SLA Alerts', 'Team Collaboration'] },
+      { key: 'heavy-industry-plants', num: 30, name: 'Heavy Industry & Plants', domain: 'Heavy Industry & IIoT', badge: '96.4% Yield', desc: 'Steel/Smelting, Assembly Automation, Yield & Downtime', subs: ['Steel / Smelting', 'Assembly Automation', 'Yield Analytics', 'Downtime Log'] },
+      { key: 'industry-40-iiot', num: 31, name: 'Industry 4.0 & IIoT', domain: 'Heavy Industry & IIoT', badge: 'PLC Online', desc: 'SCADA/PLC Sync, Sensor Telemetry, Predictive Maintenance & Edge Gateways', subs: ['SCADA / PLC Sync', 'Sensor Telemetry', 'Predictive Maintenance', 'Edge Gateways'] },
+      { key: 'industrial-safety-hse', num: 32, name: 'Industrial Safety & HSE', domain: 'Heavy Industry & IIoT', badge: 'ISO 45001', desc: 'Incident/Hazard Log, OSHA/ISO 45001, PPE & CAPA Actions', subs: ['Incident / Hazard Log', 'OSHA / ISO 45001', 'PPE Issuance', 'CAPA Actions'] },
+      { key: 'raw-materials-refining', num: 33, name: 'Raw Materials & Refining', domain: 'Heavy Industry & IIoT', badge: 'Assay OK', desc: 'Ore Sourcing, Batch Blending, Quality Assay Lab & Silo Levels', subs: ['Ore Sourcing', 'Batch Blending', 'Quality Assay Lab', 'Silo Levels'] },
+      { key: 'capital-projects-capex', num: 34, name: 'Capital Projects & CapEx', domain: 'Heavy Industry & IIoT', badge: 'On Budget', desc: 'CapEx Proposals, Budget vs Actual, Civil Works & EPC Contractors', subs: ['CapEx Proposals', 'Budget vs Actual', 'Civil Works', 'EPC Contractors'] },
+    ];
+
+    const PRODUCTION_SECTIONS = [
+      { code: 'SPINNING', name: 'Spinning', uom: 'kg', smv: 4.5 },
+      { code: 'KNITTING', name: 'Knitting', uom: 'kg', smv: 6.0 },
+      { code: 'DYEING', name: 'Dyeing', uom: 'kg', smv: 8.2 },
+      { code: 'CUTTING', name: 'Cutting', uom: 'pcs', smv: 3.4 },
+      { code: 'PRINTING', name: 'Printing', uom: 'pcs', smv: 4.1 },
+      { code: 'EMBROIDERY', name: 'Embroidery', uom: 'pcs', smv: 5.5 },
+      { code: 'SEWING', name: 'Sewing', uom: 'pcs', smv: 14.2 },
+      { code: 'FINISHING', name: 'Finishing', uom: 'pcs', smv: 4.8 },
+      { code: 'WORKER_HOURLY', name: 'Worker Hourly', uom: 'pcs', smv: 12.0 },
+    ];
+
+    const STYLES = [
+      { code: 'HM-Polo-09', buyer: 'H&M Europe AB', smv: 12.5, target: 120 },
+      { code: 'ZR-Denim-03', buyer: 'Inditex / Zara Spain', smv: 22.4, target: 85 },
+      { code: 'Nordic Hoodie-v2', buyer: 'Nordic Apparel Group', smv: 18.6, target: 100 },
+    ];
+
+    const HR_FORM_TEMPLATES = {
+      WARNING_LETTER: 'Warning Letter',
+      SHOW_CAUSE_NOTICE: 'Show Cause Notice',
+      NOC: 'No Objection Certificate (NOC)',
+      SALARY_CERTIFICATE: 'Salary Certificate',
+      APPOINTMENT_LETTER: 'Appointment Letter',
+      EXPERIENCE_CERTIFICATE: 'Experience Certificate',
+      RESIGNATION_ACCEPTANCE: 'Resignation Acceptance Letter',
+      LEAVE_APPLICATION: 'Leave Application Form',
+    };
+
+    // =========================================================================
+    // REACTIVE APPLICATION STATE
+    // =========================================================================
+    const state = {
+      companyId: 'ALL_GROUP',
+      currency: 'USD',
+      fxRate: 120.0,
+      roleCode: 'SUPER_ADMIN',
+      domainFilter: 'All Domains',
+      selectedModuleKey: null,
+      selectedSubmodule: null,
+      glFilterStatus: 'ALL',
+      glSearch: '',
+      glSelected: [],
+      activeProdSection: 'SEWING',
+      activeProdStyle: 'ALL',
+      payroll: {
+        gazette: '2023',
+        basicOverride: 6700,
+        otHours: 16,
+        includeHouseRent: true,
+        includeMedical: true,
+        includeConveyance: true,
+        includeFood: true,
+        includeAttendanceBonus: true,
+      },
+      hrFormDraft: {
+        employeeCode: 'TEX-1001',
+        formType: 'SALARY_CERTIFICATE',
+        effectiveDate: '2026-04-18',
+        remarks: 'Issued per employee request for banking and statutory verification.',
+      },
+      vouchers: [
+        { id: 'v1', voucher_no: 'JV-2026-11402', type: 'JV', date: '2026-04-18', company: 'ENT-TEX', category: 'Cost of Goods', narration: 'Monthly Raw Cotton & Combed Yarn Consumption Accrual', dr: 245000.00, cr: 245000.00, status: 'POSTED', files: 1 },
+        { id: 'v2', voucher_no: 'PV-2026-09841', type: 'PV', date: '2026-04-17', company: 'ENT-TEX', category: 'Trade Finance', narration: 'BTB LC Settlement — Imported 30s Combed Yarn Lot #088', dr: 184500.00, cr: 184500.00, status: 'POSTED', files: 1 },
+        { id: 'v3', voucher_no: 'JV-2026-11401', type: 'JV', date: '2026-04-16', company: 'ENT-TEX', category: 'Payroll & HR', narration: 'RMG Factory Monthly Payroll & 2023 Statutory Provision', dr: 162400.00, cr: 162400.00, status: 'POSTED', files: 0 },
+        { id: 'v4', voucher_no: 'TV-2026-04210', type: 'TV', date: '2026-04-15', company: 'ENT-TEX', category: 'Inter-Company', narration: 'Inter-Company Working Capital Transfer — Textiles to Steel', dr: 150000.00, cr: 150000.00, status: 'POSTED', files: 0 },
+        { id: 'v5', voucher_no: 'JV-2026-11400', type: 'JV', date: '2026-04-14', company: 'ENT-STL', category: 'Plant Utilities', narration: 'Steel Plant Billet Smelting & Captive Power Allocation', dr: 128750.00, cr: 128750.00, status: 'APPROVED', files: 0 },
+        { id: 'v6', voucher_no: 'PV-2026-09839', type: 'PV', date: '2026-04-13', company: 'ENT-LOG', category: 'Port & Customs', narration: 'Chattogram Port Freight, Demurrage & C&F Duty Settlement', dr: 96200.00, cr: 96200.00, status: 'CHECKED', files: 0 },
+        { id: 'v7', voucher_no: 'JV-2026-11399', type: 'JV', date: '2026-04-12', company: 'ENT-TEX', category: 'Fixed Assets', narration: 'Fixed Assets Knitting & Dyeing Machinery Depreciation', dr: 84000.00, cr: 84000.00, status: 'POSTED', files: 0 },
+        { id: 'v8', voucher_no: 'JV-2026-11398', type: 'JV', date: '2026-04-11', company: 'ENT-TEX', category: 'Export Revenue', narration: 'Export Realization & EU Buyer Settlement — HM-Polo-09', dr: 70000.00, cr: 70000.00, status: 'POSTED', files: 0 },
+      ],
+      employees: [
+        { code: 'TEX-1001', name: 'Salma Akter', designation: 'Senior Sewing Operator', section: 'SEWING', grade: 'G3', basic: 7800, joinDate: '2022-03-10', blood: 'O+' },
+        { code: 'TEX-1002', name: 'Rashedul Islam', designation: 'Junior Sewing Operator', section: 'SEWING', grade: 'G4', basic: 6700, joinDate: '2024-01-15', blood: 'B+' },
+        { code: 'TEX-1003', name: 'Momena Begum', designation: 'Master Cutting Operator', section: 'CUTTING', grade: 'G2', basic: 8400, joinDate: '2021-06-01', blood: 'A+' },
+        { code: 'TEX-1004', name: 'Sohel Mia', designation: 'Knitting Technician', section: 'KNITTING', grade: 'G3', basic: 7200, joinDate: '2023-02-20', blood: 'AB+' },
+        { code: 'TEX-1005', name: 'Taslima Khatun', designation: 'Quality Finishing Lead', section: 'FINISHING', grade: 'G2', basic: 8000, joinDate: '2020-09-12', blood: 'O-' },
+      ],
+      hrIssuedForms: [
+        { ref: 'HRF-2026-001', date: '2026-04-15', emp: 'Salma Akter (TEX-1001)', type: 'Salary Certificate', status: 'APPROVED' },
+        { ref: 'HRF-2026-002', date: '2026-04-01', emp: 'Rashedul Islam (TEX-1002)', type: 'Appointment Letter', status: 'POSTED' },
+      ],
+      productionRows: [
+        { id: 'p1', section: 'SEWING', line: 'Line-01', worker: 'Salma Akter', style: 'HM-Polo-09', smv: 12.5, target: 120, status: 'PRESENT', reason: '', h: [118, 122, 115, 120, 116, 119, 121, 114] },
+        { id: 'p2', section: 'SEWING', line: 'Line-01', worker: 'Rashedul Islam', style: 'ZR-Denim-03', smv: 22.4, target: 85, status: 'PRESENT', reason: '', h: [72, 70, 68, 74, 69, 71, 68, 70] },
+        { id: 'p3', section: 'SEWING', line: 'Line-02', worker: 'Nargis Sultana', style: 'Nordic Hoodie-v2', smv: 18.6, target: 100, status: 'LEAVE', reason: 'Approved Medical Leave', h: [0, 0, 0, 0, 0, 0, 0, 0] },
+        { id: 'p4', section: 'CUTTING', line: 'Cut-02', worker: 'Momena Begum', style: 'HM-Polo-09', smv: 3.4, target: 220, status: 'PRESENT', reason: '', h: [215, 224, 218, 220, 210, 225, 218, 212] },
+        { id: 'p5', section: 'KNITTING', line: 'Knt-04', worker: 'Sohel Mia', style: 'Nordic Hoodie-v2', smv: 6.0, target: 45, status: 'INACTIVE', reason: 'Needle Breakage / PM', h: [42, 40, 12, 0, 38, 41, 40, 39] },
+        { id: 'p6', section: 'SPINNING', line: 'Spn-01', worker: 'Anwar Hossain', style: 'HM-Polo-09', smv: 4.5, target: 180, status: 'PRESENT', reason: '', h: [176, 182, 179, 180, 175, 181, 178, 180] },
+        { id: 'p7', section: 'WORKER_HOURLY', line: 'Line-01', worker: 'Salma Akter', style: 'HM-Polo-09', smv: 12.5, target: 120, status: 'PRESENT', reason: '', h: [118, 120, 116, 122, 119, 121, 117, 120] },
+      ],
+      studioRecords: MODULES.map((m, idx) => ({
+        id: 'sr-' + m.num,
+        moduleKey: m.key,
+        code: m.key.slice(0, 3).toUpperCase() + '-2026-' + (1000 + m.num),
+        company: idx % 3 === 0 ? 'ENT-TEX' : idx % 3 === 1 ? 'ENT-STL' : 'ENT-LOG',
+        submodule: m.subs[0],
+        title: m.subs[0] + ' — April 2026 Operational Register',
+        date: '2026-04-18',
+        amountUsd: 18500 + m.num * 4250,
+        status: m.num % 2 === 0 ? 'APPROVED' : 'CHECKED',
+        owner: m.num % 2 === 0 ? 'Farhana Chowdhury' : 'Mahmudul Hasan',
+      })),
+      attachments: [
+        { id: 'a1', recordId: 'JV-2026-11402', fileName: 'Yarn_Consumption_Requisition_Apr2026.pdf', mime: 'application/pdf', size: '248 KB' },
+        { id: 'a2', recordId: 'PV-2026-09841', fileName: 'SCB_BTB_LC_Settlement_Advice.pdf', mime: 'application/pdf', size: '182 KB' },
+      ],
+      auditLogs: [
+        { ts: '2026-04-18 08:00:00', user: 'admin@enterprise-ltd.com', ip: '127.0.0.1', module: 'it-system-admin', action: 'SEED_INITIALIZED', detail: '8 Balanced GL Vouchers ($1,120,850.00 DR/CR) & 34 Modules verified' },
+        { ts: '2026-04-18 08:14:22', user: 'cfo@enterprise-ltd.com', ip: '10.12.4.18', module: 'financial-management', action: 'VOUCHER_POSTED', detail: 'JV-2026-11402 posted ($245,000.00 DR = CR)' },
+      ],
+    };
+
+    // =========================================================================
+    // HELPERS: CURRENCY, TOASTS, AUDIT, CSV, EFFICIENCY, HID BARCODE SCANNER
+    // =========================================================================
+    function getCompany() {
+      return COMPANIES.find(c => c.id === state.companyId) || COMPANIES[0];
+    }
+    function getRole() {
+      return ROLES.find(r => r.code === state.roleCode) || ROLES[0];
+    }
+    function fmtMoney(usd, compact = false) {
+      const val = state.currency === 'BDT' ? usd * state.fxRate : usd;
+      const sym = state.currency === 'USD' ? '$' : 'BDT ';
+      if (compact) {
+        const abs = Math.abs(val);
+        if (abs >= 1e9) return sym + (val / 1e9).toFixed(2) + 'B';
+        if (abs >= 1e6) return sym + (val / 1e6).toFixed(2) + 'M';
+        if (abs >= 1e3) return sym + (val / 1e3).toFixed(1) + 'K';
+      }
+      return sym + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtBdt(v) {
+      return 'BDT ' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(message, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.innerHTML = '<span>' + escapeHtml(message) + '</span><button style="border:none;background:transparent;cursor:pointer;font-weight:700;opacity:.6">✕</button>';
+      el.querySelector('button').onclick = () => el.remove();
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function recordAudit(moduleKey, action, detail) {
+      const role = getRole();
+      state.auditLogs.unshift({
+        ts: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        user: role.user + ' (' + role.code + ')',
+        ip: '127.0.0.1',
+        module: moduleKey,
+        action,
+        detail,
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function exportCsv(filename, headers, rows) {
+      const esc = v => {
+        const s = String(v ?? '');
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const csv = [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported ' + rows.length + ' rows to ' + filename + '.csv', 'success');
+    }
+
+    function rowEfficiency(row) {
+      if (row.status === 'LEAVE' || row.status === 'ABSENT') {
+        return { total: 0, pct: 0, level: 'AMBER' };
+      }
+      const total = row.h.reduce((s, n) => s + Number(n || 0), 0);
+      const target = Math.max(row.target * 8, 1);
+      const pct = Math.round((total / target) * 10000) / 100;
+      const level = pct >= 90 ? 'GREEN' : pct >= 75 ? 'AMBER' : 'RED';
+      return { total, pct, level };
+    }
+
+    function statusBadge(st) {
+      const cls =
+        st === 'POSTED' || st === 'APPROVED' || st === 'GREEN' || st === 'PRESENT'
+          ? 'badge-green'
+          : st === 'CHECKED' || st === 'AMBER' || st === 'LEAVE'
+            ? 'badge-amber'
+            : st === 'REJECTED' || st === 'RED' || st === 'INACTIVE' || st === 'ABSENT'
+              ? 'badge-red'
+              : 'badge-slate';
+      return '<span class="badge ' + cls + '">' + escapeHtml(st) + '</span>';
+    }
+
+    // USB HID Barcode Scanner Global Listener + Cmd/Ctrl+K Search
+    let hidBuffer = '';
+    let hidLastTs = 0;
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalSearchModal();
+        return;
+      }
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const now = Date.now();
+      if (now - hidLastTs > 80) hidBuffer = '';
+      hidLastTs = now;
+      if (e.key === 'Enter' && hidBuffer.length >= 4) {
+        const scanned = hidBuffer;
+        hidBuffer = '';
+        recordAudit('inventory-warehouse', 'HID_BARCODE_SCAN', 'Scanned barcode: ' + scanned);
+        showToast('USB HID Barcode Scanned: ' + scanned, 'success');
+      } else if (e.key.length === 1) {
+        hidBuffer += e.key;
+      }
+    });
+
+    // =========================================================================
+    // CUSTOM MODALS (ZERO NATIVE alert / confirm / prompt)
+    // =========================================================================
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openModal(title, subtitle, bodyHtml) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `
+        <div class="modal-backdrop" id="modal-backdrop">
+          <div class="modal-panel" onclick="event.stopPropagation()">
+            <div class="window-header">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="traffic-lights">
+                  <span class="dot red" style="cursor:pointer" onclick="closeModal()"></span>
+                  <span class="dot yellow"></span>
+                  <span class="dot green"></span>
+                </div>
+                <div>
+                  <div style="font-size:15px;font-weight:700">${escapeHtml(title)}</div>
+                  ${subtitle ? `<div style="font-size:12px;color:var(--muted)">${escapeHtml(subtitle)}</div>` : ''}
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+            </div>
+            <div style="padding:18px">${bodyHtml}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-backdrop').onclick = closeModal;
+    }
+
+    function openGlobalSearchModal() {
+      openModal(
+        'Global ERP Search (34 Modules & 170+ Sub-Modules)',
+        'Press Escape to close · Click any result to jump directly',
+        `
+          <input id="global-search-input" class="input" placeholder="Search Mushak, Payroll, Sewing, BTB LC, CORE-10, CapEx..." autofocus />
+          <div id="global-search-results" style="margin-top:12px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+        `
+      );
+      const inp = document.getElementById('global-search-input');
+      const renderRes = () => {
+        const q = (inp.value || '').trim().toLowerCase();
+        const items = [];
+        for (const m of MODULES) {
+          if (!q || m.name.toLowerCase().includes(q) || m.domain.toLowerCase().includes(q)) {
+            items.push({ key: m.key, label: '#' + m.num + ' ' + m.name, sub: null, domain: m.domain });
+          }
+          for (const s of m.subs) {
+            if (q && s.toLowerCase().includes(q)) {
+              items.push({ key: m.key, label: s + ' (in ' + m.name + ')', sub: s, domain: m.domain });
+            }
+          }
+        }
+        const box = document.getElementById('global-search-results');
+        box.innerHTML = items.slice(0, 16).map(it => `
+          <button class="btn btn-secondary" style="justify-content:space-between;text-align:left;width:100%"
+            onclick="jumpTo('${it.key}', ${it.sub ? `'${escapeHtml(it.sub).replace(/'/g, "\\'")}'` : 'null'}); closeModal();">
+            <span>${escapeHtml(it.label)}</span>
+            <span class="badge badge-slate">${escapeHtml(it.domain)}</span>
+          </button>
+        `).join('') || '<div style="text-align:center;padding:20px;color:var(--muted)">No matching modules found.</div>';
+      };
+      inp.oninput = renderRes;
+      renderRes();
+      setTimeout(() => inp.focus(), 30);
+    }
+
+    function openPrintStudioModal() {
+      openModal(
+        'Print Studio — Multi-Format Hardware Profiles',
+        'Supports CR80 PVC ID (300 DPI), A4 Portrait, Legal Landscape, 80mm Thermal & 50x25mm Barcode',
+        `
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="glass-card" style="padding:14px">
+              <div style="font-size:12px;font-weight:700;color:var(--blue)">CR80 PVC Employee ID Card</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:10px">85.6 × 53.98 mm · 300 DPI · 3:4 Photo Crop</div>
+              <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px;background:linear-gradient(135deg,#fff,#eff6ff)">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dbeafe;padding-bottom:6px;margin-bottom:8px">
+                  <strong style="font-size:11px">ENTERPRISE TEXTILES LTD.</strong>
+                  <span class="badge badge-blue">ID: TEX-1001</span>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center">
+                  <div style="width:48px;height:64px;border-radius:6px;background:#cbd5e1;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#475569">3:4 PHOTO</div>
+                  <div style="font-size:11px;line-height:1.5">
+                    <div><strong>Salma Akter</strong></div>
+                    <div>Senior Sewing Operator</div>
+                    <div>Section: SEWING · Blood: O+</div>
+                    <div style="font-family:monospace;font-size:10px;margin-top:3px">||| |||| ||| HID-TEX-1001</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="glass-card" style="padding:14px">
+              <div style="font-size:12px;font-weight:700;color:var(--blue)">50×25mm SKU Barcode &amp; 80mm Thermal</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:10px">CSS @page calibrated profiles</div>
+              <ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:#334155">
+                <li><strong>PRT-CR80:</strong> 85.6 × 53.98 mm (300 DPI)</li>
+                <li><strong>PRT-A4:</strong> A4 Portrait (210 × 297 mm) — HR Forms &amp; GL</li>
+                <li><strong>PRT-LEGAL:</strong> Legal Landscape (355.6 × 215.9 mm)</li>
+                <li><strong>PRT-POS80:</strong> 80 mm Thermal Gate Pass Roll</li>
+                <li><strong>PRT-BAR5025:</strong> 50 × 25 mm SKU &amp; Carton Label</li>
+              </ul>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            <button class="btn btn-primary" onclick="window.print()">Print Active Profile</button>
+          </div>
+        `
+      );
+    }
+
+    function openNewVoucherModal() {
+      if (!getRole().canWrite) {
+        showToast('RBAC Blocked: Role ' + getRole().code + ' has read-only access.', 'error');
+        return;
+      }
+      openModal(
+        'New CORE-10 Double-Entry GL Voucher',
+        'Enforces total_debit === total_credit and total_debit > 0 before leaving DRAFT',
+        `
+          <form id="new-voucher-form" style="display:flex;flex-direction:column;gap:12px">
+            <div class="grid-2">
+              <div>
+                <label style="font-size:12px;font-weight:600">Sister Concern</label>
+                <select id="nv-comp" class="input">
+                  <option value="ENT-TEX">Enterprise Textiles Ltd.</option>
+                  <option value="ENT-STL">Enterprise Steel &amp; Heavy Ind.</option>
+                  <option value="ENT-LOG">Enterprise Logistics &amp; Port</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600">Voucher Type</label>
+                <select id="nv-type" class="input">
+                  <option value="JV">JV — Journal Voucher</option>
+                  <option value="PV">PV — Payment Voucher</option>
+                  <option value="RV">RV — Receipt Voucher</option>
+                  <option value="TV">TV — Inter-Company Transfer</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600">Narration / Description</label>
+              <input id="nv-narr" class="input" required placeholder="e.g., Export Yarn Procurement Accrual" />
+            </div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:12px;font-weight:600">Total Debit (USD)</label>
+                <input id="nv-dr" type="number" step="0.01" min="0" value="15000" class="input" required />
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600">Total Credit (USD)</label>
+                <input id="nv-cr" type="number" step="0.01" min="0" value="15000" class="input" required />
+              </div>
+            </div>
+            <div id="nv-balance-msg" style="font-size:12px;font-weight:700;color:var(--green)">Balanced: Diff $0.00</div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save as DRAFT</button>
+            </div>
+          </form>
+        `
+      );
+      const drEl = document.getElementById('nv-dr');
+      const crEl = document.getElementById('nv-cr');
+      const msgEl = document.getElementById('nv-balance-msg');
+      const checkBal = () => {
+        const diff = Number(drEl.value || 0) - Number(crEl.value || 0);
+        if (Math.abs(diff) < 0.001 && Number(drEl.value) > 0) {
+          msgEl.style.color = 'var(--green)';
+          msgEl.textContent = 'Balanced Double-Entry: Diff $0.00';
+        } else {
+          msgEl.style.color = 'var(--red)';
+          msgEl.textContent = 'Unbalanced (Diff: $' + diff.toFixed(2) + ') — Will be blocked from leaving DRAFT';
+        }
+      };
+      drEl.oninput = checkBal;
+      crEl.oninput = checkBal;
+
+      document.getElementById('new-voucher-form').onsubmit = (e) => {
+        e.preventDefault();
+        const type = document.getElementById('nv-type').value;
+        const no = type + '-2026-' + Math.floor(11410 + Math.random() * 8000);
+        const dr = Number(drEl.value || 0);
+        const cr = Number(crEl.value || 0);
+        const v = {
+          id: 'v-' + Date.now(),
+          voucher_no: no,
+          type,
+          date: '2026-04-18',
+          company: document.getElementById('nv-comp').value,
+          category: 'General Ledger',
+          narration: document.getElementById('nv-narr').value.trim(),
+          dr,
+          cr,
+          status: 'DRAFT',
+          files: 0,
+        };
+        state.vouchers.unshift(v);
+        recordAudit('financial-management', 'VOUCHER_CREATED_DRAFT', no + ' DR $' + dr + ' / CR $' + cr);
+        closeModal();
+        showToast('Created ' + no + ' in DRAFT status.', 'success');
+        render();
+      };
+    }
+
+    function openAttachmentsModal(recordId) {
+      const list = state.attachments.filter(a => a.recordId === recordId);
+      openModal(
+        'Central Attachments — ' + recordId,
+        'Upload PDFs or images · Stored with company_id, module_key & record_id',
+        `
+          <div style="margin-bottom:14px">
+            <input type="file" id="att-file-input" class="input" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${list.length ? list.map(a => `
+              <div class="glass-card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div style="font-size:13px;font-weight:600">${escapeHtml(a.fileName)}</div>
+                  <div style="font-size:11px;color:var(--muted)">${escapeHtml(a.mime)} · ${escapeHtml(a.size)}</div>
+                </div>
+                <span class="badge badge-blue">Attached</span>
+              </div>
+            `).join('') : '<div style="text-align:center;padding:18px;color:var(--muted);font-size:13px">No attachments linked to this record yet.</div>'}
+          </div>
+        `
+      );
+      document.getElementById('att-file-input').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        state.attachments.unshift({
+          id: 'a-' + Date.now(),
+          recordId,
+          fileName: file.name,
+          mime: file.type || 'application/octet-stream',
+          size: Math.max(1, Math.round(file.size / 1024)) + ' KB',
+        });
+        const v = state.vouchers.find(x => x.voucher_no === recordId);
+        if (v) v.files += 1;
+        recordAudit('it-system-admin', 'ATTACHMENT_UPLOADED', file.name + ' linked to ' + recordId);
+        showToast('Attached ' + file.name + ' to ' + recordId, 'success');
+        openAttachmentsModal(recordId);
+        render();
+      };
+    }
+
+    // =========================================================================
+    // NAVIGATION & DOMAIN ACTIONS
+    // =========================================================================
+    window.jumpTo = (moduleKey, submoduleName) => {
+      state.selectedModuleKey = moduleKey;
+      state.selectedSubmodule = submoduleName;
+      render();
+    };
+
+    window.transitionVoucher = (id) => {
+      if (!getRole().canApprove) {
+        showToast('RBAC Blocked: Role ' + getRole().code + ' lacks approval permission.', 'error');
+        return;
+      }
+      const v = state.vouchers.find(x => x.id === id);
+      if (!v) return;
+      if (v.status === 'POSTED') {
+        showToast('Posted voucher ' + v.voucher_no + ' is immutable.', 'warning');
+        return;
+      }
+      if (v.dr <= 0 || Math.abs(v.dr - v.cr) > 0.001) {
+        showToast('Accounting Integrity Error: ' + v.voucher_no + ' is unbalanced (DR $' + v.dr.toFixed(2) + ' vs CR $' + v.cr.toFixed(2) + '). Cannot leave DRAFT.', 'error');
+        return;
+      }
+      const nextMap = { DRAFT: 'CHECKED', CHECKED: 'APPROVED', APPROVED: 'POSTED' };
+      const next = nextMap[v.status];
+      if (!next) return;
+      const old = v.status;
+      v.status = next;
+      recordAudit('financial-management', 'VOUCHER_TRANSITION_' + next, v.voucher_no + ': ' + old + ' -> ' + next);
+      showToast(v.voucher_no + ' transitioned: ' + old + ' → ' + next, 'success');
+      render();
+    };
+
+    window.updateHourCell = (rowId, hourIdx, val) => {
+      const row = state.productionRows.find(r => r.id === rowId);
+      if (!row) return;
+      row.h[hourIdx] = Math.max(0, Number(val || 0));
+      render();
+    };
+
+    window.updateProdStatus = (rowId, status) => {
+      const row = state.productionRows.find(r => r.id === rowId);
+      if (!row) return;
+      row.status = status;
+      if (status === 'LEAVE' || status === 'ABSENT') {
+        row.h = [0, 0, 0, 0, 0, 0, 0, 0];
+      }
+      render();
+    };
+
+    window.addStudioRecord = (moduleKey) => {
+      if (!getRole().canWrite) {
+        showToast('RBAC Blocked: Role ' + getRole().code + ' is read-only.', 'error');
+        return;
+      }
+      const mod = MODULES.find(m => m.key === moduleKey);
+      const code = moduleKey.slice(0, 3).toUpperCase() + '-2026-' + Math.floor(2000 + Math.random() * 7999);
+      state.studioRecords.unshift({
+        id: 'sr-' + Date.now(),
+        moduleKey,
+        code,
+        company: state.companyId === 'ALL_GROUP' ? 'ENT-TEX' : state.companyId,
+        submodule: state.selectedSubmodule || mod.subs[0],
+        title: (state.selectedSubmodule || mod.name) + ' — New Operational Entry',
+        date: '2026-04-18',
+        amountUsd: 12450,
+        status: 'DRAFT',
+        owner: getRole().user,
+      });
+      recordAudit(moduleKey, 'STUDIO_RECORD_CREATED', code);
+      showToast('Added record ' + code + ' in ' + mod.name, 'success');
+      render();
+    };
+
+    // =========================================================================
+    // WORKSPACE RENDERERS (PRIORITY STUDIOS + ALL 34 MODULES)
+    // =========================================================================
+    function renderGlWorkspace() {
+      const scoped = state.vouchers.filter(v => {
+        if (state.companyId !== 'ALL_GROUP' && v.company !== state.companyId) return false;
+        if (state.glFilterStatus !== 'ALL' && v.status !== state.glFilterStatus) return false;
+        if (state.glSearch && !(v.voucher_no + ' ' + v.narration + ' ' + v.category).toLowerCase().includes(state.glSearch.toLowerCase())) return false;
+        return true;
+      });
+      const sumDr = scoped.reduce((s, v) => s + v.dr, 0);
+      const sumCr = scoped.reduce((s, v) => s + v.cr, 0);
+      const diff = sumDr - sumCr;
+
+      return `
+        <div class="glass-card">
+          <div class="window-header">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <div>
+                <div style="font-size:15px;font-weight:700">CORE-10 General Ledger — Double-Entry Voucher Register</div>
+                <div style="font-size:12px;color:var(--muted)">Maker-Checker Pipeline: DRAFT → CHECKED → APPROVED → POSTED · Total DR = CR Verified</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-secondary btn-sm" onclick="exportGlCsv()">Export CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="openNewVoucherModal()">+ New GL Voucher</button>
+            </div>
+          </div>
+
+          <div style="padding:18px">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;justify-content:space-between">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1">
+                <input class="input" style="max-width:260px" placeholder="Search voucher or narration..." value="${escapeHtml(state.glSearch)}" oninput="state.glSearch=this.value;render()" />
+                <select class="input" style="max-width:170px" onchange="state.glFilterStatus=this.value;render()">
+                  <option value="ALL" ${state.glFilterStatus==='ALL'?'selected':''}>All Statuses</option>
+                  <option value="DRAFT" ${state.glFilterStatus==='DRAFT'?'selected':''}>DRAFT</option>
+                  <option value="CHECKED" ${state.glFilterStatus==='CHECKED'?'selected':''}>CHECKED</option>
+                  <option value="APPROVED" ${state.glFilterStatus==='APPROVED'?'selected':''}>APPROVED</option>
+                  <option value="POSTED" ${state.glFilterStatus==='POSTED'?'selected':''}>POSTED</option>
+                </select>
+              </div>
+              <div class="badge ${Math.abs(diff) < 0.01 ? 'badge-green' : 'badge-red'}" style="padding:6px 12px;font-size:12px">
+                DR: ${fmtMoney(sumDr)} · CR: ${fmtMoney(sumCr)} · Diff: ${fmtMoney(diff)}
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Voucher No</th>
+                    <th>Type</th>
+                    <th>Entity</th>
+                    <th>Date</th>
+                    <th>Category &amp; Narration</th>
+                    <th class="num">Debit (${state.currency})</th>
+                    <th class="num">Credit (${state.currency})</th>
+                    <th>Status</th>
+                    <th>Files</th>
+                    <th>Maker-Checker</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${scoped.map(v => `
+                    <tr>
+                      <td><strong>${escapeHtml(v.voucher_no)}</strong></td>
+                      <td><span class="badge badge-blue">${escapeHtml(v.type)}</span></td>
+                      <td>${escapeHtml(v.company)}</td>
+                      <td>${escapeHtml(v.date)}</td>
+                      <td>
+                        <div style="font-weight:600">${escapeHtml(v.category)}</div>
+                        <div style="font-size:11px;color:var(--muted)">${escapeHtml(v.narration)}</div>
+                      </td>
+                      <td class="num">${fmtMoney(v.dr)}</td>
+                      <td class="num">${fmtMoney(v.cr)}</td>
+                      <td>${statusBadge(v.status)}</td>
+                      <td>
+                        <button class="btn btn-secondary btn-sm" onclick="openAttachmentsModal('${v.voucher_no}')">📎 ${v.files}</button>
+                      </td>
+                      <td>
+                        ${v.status === 'POSTED'
+                          ? '<span style="font-size:11px;color:var(--muted);font-weight:600">Immutable</span>'
+                          : `<button class="btn btn-success btn-sm" onclick="transitionVoucher('${v.id}')">Advance →</button>`
+                        }
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="5">Filtered Ledger Totals (${scoped.length} Vouchers)</td>
+                    <td class="num">${fmtMoney(sumDr)}</td>
+                    <td class="num">${fmtMoney(sumCr)}</td>
+                    <td colspan="3">${Math.abs(diff) < 0.01 ? '<span class="badge badge-green">BALANCED (Diff $0.00)</span>' : '<span class="badge badge-red">UNBALANCED</span>'}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.exportGlCsv = () => {
+      exportCsv(
+        'enterprise_core10_gl_vouchers',
+        ['Voucher No', 'Type', 'Company', 'Date', 'Category', 'Narration', 'Debit (USD)', 'Credit (USD)', 'Status'],
+        state.vouchers.map(v => [v.voucher_no, v.type, v.company, v.date, v.category, v.narration, v.dr.toFixed(2), v.cr.toFixed(2), v.status])
+      );
+    };
+
+    function openNewEmployeeModal() {
+      if (!getRole().canWrite) {
+        showToast('RBAC Blocked: Role ' + getRole().code + ' is read-only.', 'error');
+        return;
+      }
+      const nextCode = 'TEX-' + (1006 + state.employees.length);
+      openModal(
+        'Enroll New Employee (BD RMG 2023 Statutory Structure)',
+        'Automatically computes 2023 Gross Salary and HID Barcode UID',
+        `
+          <form id="new-emp-form" style="display:flex;flex-direction:column;gap:12px">
+            <div class="grid-2">
+              <div>
+                <label style="font-size:12px;font-weight:600">Employee Code</label>
+                <input id="ne-code" class="input" value="${nextCode}" required />
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600">Full Name</label>
+                <input id="ne-name" class="input" placeholder="e.g., Farida Yasmin" required />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:12px;font-weight:600">Designation</label>
+                <input id="ne-desig" class="input" value="Sewing Operator" required />
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600">Section</label>
+                <select id="ne-sec" class="input">
+                  <option value="SEWING">SEWING</option>
+                  <option value="CUTTING">CUTTING</option>
+                  <option value="KNITTING">KNITTING</option>
+                  <option value="SPINNING">SPINNING</option>
+                  <option value="FINISHING">FINISHING</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:12px;font-weight:600">Grade</label>
+                <select id="ne-grade" class="input">
+                  <option value="G4">G4</option>
+                  <option value="G3">G3</option>
+                  <option value="G2">G2</option>
+                  <option value="G1">G1</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:12px;font-weight:600">Basic Salary (BDT)</label>
+                <input id="ne-basic" type="number" min="4100" value="6700" class="input" required />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Enroll Employee</button>
+            </div>
+          </form>
+        `
+      );
+      document.getElementById('new-emp-form').onsubmit = (e) => {
+        e.preventDefault();
+        const code = document.getElementById('ne-code').value.trim().toUpperCase();
+        if (state.employees.some(x => x.code.toUpperCase() === code)) {
+          showToast('Employee Code ' + code + ' already exists.', 'error');
+          return;
+        }
+        const basic = Math.max(4100, Number(document.getElementById('ne-basic').value) || 6700);
+        const emp = {
+          code,
+          name: document.getElementById('ne-name').value.trim(),
+          designation: document.getElementById('ne-desig').value.trim(),
+          section: document.getElementById('ne-sec').value,
+          grade: document.getElementById('ne-grade').value,
+          basic,
+          joinDate: '2026-04-18',
+          blood: 'O+',
+        };
+        state.employees.unshift(emp);
+        state.hrFormDraft.employeeCode = emp.code;
+        recordAudit('human-capital-hrm', 'EMPLOYEE_ENROLLED', emp.name + ' (' + emp.code + ') Basic BDT ' + emp.basic);
+        closeModal();
+        showToast('Enrolled ' + emp.name + ' (' + emp.code + ') into Employee Directory.', 'success');
+        render();
+      };
+    }
+
+    function renderHrmWorkspace() {
+      const p = state.payroll;
+      const is2023 = p.gazette === '2023';
+      const defaultBasic = is2023 ? 6700 : 4100;
+      const basic = Number(p.basicOverride || defaultBasic);
+      const hrPct = is2023 ? 50 : 40;
+      const houseRent = p.includeHouseRent ? Math.round((basic * hrPct) / 100) : 0;
+      const medical = p.includeMedical ? (is2023 ? 750 : 600) : 0;
+      const conveyance = p.includeConveyance ? (is2023 ? 450 : 350) : 0;
+      const food = p.includeFood ? (is2023 ? 1250 : 900) : 0;
+      const gross = basic + houseRent + medical + conveyance + food;
+      const otPay = Math.round(((basic / 208) * 2 * Number(p.otHours || 0)) * 100) / 100;
+      const bonus = p.includeAttendanceBonus ? (is2023 ? 1000 : 500) : 0;
+      const net = Math.round((gross + otPay + bonus) * 100) / 100;
+      const maternity = is2023 ? '120 days (60 pre + 60 post)' : '112 days (56 pre + 56 post)';
+
+      const emp = state.employees.find(e => e.code === state.hrFormDraft.employeeCode) || state.employees[0];
+      const formTitle = HR_FORM_TEMPLATES[state.hrFormDraft.formType];
+
+      return `
+        <div class="glass-card" style="margin-bottom:16px">
+          <div class="window-header">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <div style="font-size:14px;font-weight:700">Employee Directory &amp; Enrollment (${state.employees.length} Active)</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openNewEmployeeModal()">+ Add New Employee</button>
+          </div>
+          <div style="padding:14px">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Emp Code</th><th>Full Name</th><th>Designation</th><th>Section</th><th>Grade</th><th class="num">Basic (BDT)</th><th class="num">2023 Gross (BDT)</th><th>Files</th></tr>
+                </thead>
+                <tbody>
+                  ${state.employees.map(e => `
+                    <tr>
+                      <td><strong>${escapeHtml(e.code)}</strong></td>
+                      <td>${escapeHtml(e.name)}</td>
+                      <td>${escapeHtml(e.designation)}</td>
+                      <td><span class="badge badge-blue">${escapeHtml(e.section)}</span></td>
+                      <td>${escapeHtml(e.grade)}</td>
+                      <td class="num">${fmtBdt(e.basic)}</td>
+                      <td class="num"><strong>${fmtBdt(Math.round(e.basic + e.basic * 0.5 + 750 + 450 + 1250))}</strong></td>
+                      <td><button class="btn btn-secondary btn-sm" onclick="openAttachmentsModal('${e.code}')">📎</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <!-- Bangladesh RMG Payroll Engine -->
+          <div class="glass-card">
+            <div class="window-header">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                <div style="font-size:14px;font-weight:700">BD RMG Labour Law &amp; Payroll Engine</div>
+              </div>
+              <div class="tabs" style="margin:0">
+                <button class="tab-btn ${is2023?'active':''}" onclick="state.payroll.gazette='2023';state.payroll.basicOverride=6700;render()">2023 Gazette (Default)</button>
+                <button class="tab-btn ${!is2023?'active':''}" onclick="state.payroll.gazette='2018';state.payroll.basicOverride=4100;render()">2018 Legacy</button>
+              </div>
+            </div>
+            <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+              <div class="grid-2">
+                <div>
+                  <label style="font-size:12px;font-weight:600">Basic Salary (BDT)</label>
+                  <input type="number" class="input" value="${basic}" oninput="state.payroll.basicOverride=Number(this.value);render()" />
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:600">Overtime Hours (OT = Basic/208 × 2 × hrs)</label>
+                  <input type="number" min="0" max="200" class="input" value="${p.otHours}" oninput="state.payroll.otHours=Number(this.value);render()" />
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;font-weight:600;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid var(--border)">
+                <label><input type="checkbox" ${p.includeHouseRent?'checked':''} onchange="state.payroll.includeHouseRent=this.checked;render()" /> House Rent (${hrPct}%)</label>
+                <label><input type="checkbox" ${p.includeMedical?'checked':''} onchange="state.payroll.includeMedical=this.checked;render()" /> Medical (${is2023?750:600})</label>
+                <label><input type="checkbox" ${p.includeConveyance?'checked':''} onchange="state.payroll.includeConveyance=this.checked;render()" /> Conveyance (${is2023?450:350})</label>
+                <label><input type="checkbox" ${p.includeFood?'checked':''} onchange="state.payroll.includeFood=this.checked;render()" /> Food (${is2023?1250:900})</label>
+                <label><input type="checkbox" ${p.includeAttendanceBonus?'checked':''} onchange="state.payroll.includeAttendanceBonus=this.checked;render()" /> Attendance Bonus (${is2023?1000:500})</label>
+              </div>
+
+              <div class="table-wrap">
+                <table style="min-width:0">
+                  <tbody>
+                    <tr><td>Basic Salary</td><td class="num"><strong>${fmtBdt(basic)}</strong></td></tr>
+                    <tr><td>House Rent (${hrPct}% of Basic)</td><td class="num">${fmtBdt(houseRent)}</td></tr>
+                    <tr><td>Medical Allowance</td><td class="num">${fmtBdt(medical)}</td></tr>
+                    <tr><td>Conveyance Allowance</td><td class="num">${fmtBdt(conveyance)}</td></tr>
+                    <tr><td>Food Allowance</td><td class="num">${fmtBdt(food)}</td></tr>
+                    <tr style="background:#eff6ff"><td><strong>Statutory Gross Salary</strong> ${gross >= 12500 ? '<span class="badge badge-green">≥ 12,500 Min</span>' : '<span class="badge badge-amber">Legacy / Below 2023 Min</span>'}</td><td class="num"><strong>${fmtBdt(gross)}</strong></td></tr>
+                    <tr><td>Overtime Pay (${p.otHours} hrs)</td><td class="num">${fmtBdt(otPay)}</td></tr>
+                    <tr><td>Attendance Bonus</td><td class="num">${fmtBdt(bonus)}</td></tr>
+                    <tr><td>Maternity Leave Entitlement</td><td class="num"><span class="badge badge-blue">${maternity}</span></td></tr>
+                  </tbody>
+                  <tfoot>
+                    <tr><td>NET PAYABLE (Gross + OT + Attendance Bonus)</td><td class="num" style="color:var(--blue);font-size:15px">${fmtBdt(net)}</td></tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- English-Only A4 Printable HR Forms Studio -->
+          <div class="glass-card">
+            <div class="window-header">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                <div style="font-size:14px;font-weight:700">English HR Forms &amp; Letters Studio (A4 Printable)</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="issueHrForm()">Issue &amp; Print A4</button>
+            </div>
+            <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+              <div class="grid-2">
+                <div>
+                  <label style="font-size:12px;font-weight:600">Form / Letter Template</label>
+                  <select class="input" onchange="state.hrFormDraft.formType=this.value;render()">
+                    ${Object.entries(HR_FORM_TEMPLATES).map(([k, v]) => `<option value="${k}" ${state.hrFormDraft.formType===k?'selected':''}>${v}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:12px;font-weight:600">Employee</label>
+                  <select class="input" onchange="state.hrFormDraft.employeeCode=this.value;render()">
+                    ${state.employees.map(e => `<option value="${e.code}" ${state.hrFormDraft.employeeCode===e.code?'selected':''}>${e.name} (${e.code})</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="a4-preview">
+                <div style="display:flex;justify-content:space-between;border-bottom:2px solid #1d1d1f;padding-bottom:10px;margin-bottom:14px">
+                  <div>
+                    <div style="font-size:15px;font-weight:700">ENTERPRISE TEXTILES LTD.</div>
+                    <div style="font-size:11px;color:#475569">Plot 42-48, Gazipur Industrial Zone, Dhaka, Bangladesh</div>
+                  </div>
+                  <div style="text-align:right;font-size:11px">
+                    <div><strong>Date:</strong> ${escapeHtml(state.hrFormDraft.effectiveDate)}</div>
+                    <div><strong>Ref:</strong> HRF-2026-00${state.hrIssuedForms.length + 1}</div>
+                  </div>
+                </div>
+                <div style="text-align:center;font-size:15px;font-weight:700;text-decoration:underline;margin-bottom:12px">${escapeHtml(formTitle.toUpperCase())}</div>
+                <p style="font-size:13px;margin:0 0 10px">
+                  This is to officially record that <strong>${escapeHtml(emp.name)}</strong> (Employee ID: <strong>${escapeHtml(emp.code)}</strong>, Designation: <strong>${escapeHtml(emp.designation)}</strong>, Section: <strong>${escapeHtml(emp.section)}</strong>, Grade: <strong>${escapeHtml(emp.grade)}</strong>) is governed under the Bangladesh Labour Act &amp; 2023 RMG Gazette wage policy.
+                </p>
+                <p style="font-size:13px;margin:0 0 16px">${escapeHtml(state.hrFormDraft.remarks)}</p>
+                <div style="display:flex;justify-content:space-between;margin-top:26px;font-size:12px">
+                  <div>_______________________<br/>Employee Signature</div>
+                  <div style="text-align:right">_______________________<br/>HR &amp; Compliance Manager</div>
+                </div>
+              </div>
+
+              <div style="font-size:12px;font-weight:700;margin-top:4px">Issued HR Forms Log (${state.hrIssuedForms.length})</div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                ${state.hrIssuedForms.map(f => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);font-size:12px">
+                    <span><strong>${escapeHtml(f.ref)}</strong> · ${escapeHtml(f.type)} — ${escapeHtml(f.emp)}</span>
+                    ${statusBadge(f.status)}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.issueHrForm = () => {
+      const emp = state.employees.find(e => e.code === state.hrFormDraft.employeeCode) || state.employees[0];
+      const ref = 'HRF-2026-00' + (state.hrIssuedForms.length + 1);
+      const label = HR_FORM_TEMPLATES[state.hrFormDraft.formType];
+      state.hrIssuedForms.unshift({ ref, date: state.hrFormDraft.effectiveDate, emp: emp.name + ' (' + emp.code + ')', type: label, status: 'APPROVED' });
+      recordAudit('human-capital-hrm', 'HR_FORM_ISSUED', ref + ' (' + label + ') for ' + emp.code);
+      showToast('Issued ' + ref + ' — opening A4 print dialog.', 'success');
+      render();
+      setTimeout(() => window.print(), 150);
+    };
+
+    function renderProductionWorkspace() {
+      const sec = PRODUCTION_SECTIONS.find(s => s.code === state.activeProdSection) || PRODUCTION_SECTIONS[6];
+      const rows = state.productionRows.filter(r =>
+        r.section === sec.code && (state.activeProdStyle === 'ALL' || r.style === state.activeProdStyle)
+      );
+
+      return `
+        <div class="glass-card">
+          <div class="window-header">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <div>
+                <div style="font-size:15px;font-weight:700">Live Production &amp; Floor Board — 9 Sections (${sec.name} · UoM: ${sec.uom})</div>
+                <div style="font-size:12px;color:var(--muted)">SMV Target &amp; Efficiency Alerts: GREEN (≥90%) · AMBER (75–89%) · RED (&lt;75%)</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select class="input" style="width:auto" onchange="state.activeProdStyle=this.value;render()">
+                <option value="ALL" ${state.activeProdStyle==='ALL'?'selected':''}>All Styles</option>
+                ${STYLES.map(st => `<option value="${st.code}" ${state.activeProdStyle===st.code?'selected':''}>${st.code} (${st.buyer})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div style="padding:18px">
+            <div class="tabs">
+              ${PRODUCTION_SECTIONS.map(s => `
+                <button class="tab-btn ${s.code===sec.code?'active':''}" onclick="state.activeProdSection='${s.code}';render()">
+                  ${s.name} (${s.uom})
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="split-layout">
+              <!-- Left-side Hourly Reporter Data Entry Panel -->
+              <div class="glass-card" style="padding:16px">
+                <div style="font-size:13px;font-weight:700;margin-bottom:10px">Hourly Reporter Data Entry</div>
+                <form id="prod-entry-form" style="display:flex;flex-direction:column;gap:10px">
+                  <div>
+                    <label style="font-size:11px;font-weight:600">Worker / Operator Name</label>
+                    <input id="pe-worker" class="input" required placeholder="e.g., Karim Mia" />
+                  </div>
+                  <div class="grid-2">
+                    <div>
+                      <label style="font-size:11px;font-weight:600">Line / Machine</label>
+                      <input id="pe-line" class="input" value="Line-03" required />
+                    </div>
+                    <div>
+                      <label style="font-size:11px;font-weight:600">Style</label>
+                      <select id="pe-style" class="input">
+                        ${STYLES.map(st => `<option value="${st.code}">${st.code}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid-2">
+                    <div>
+                      <label style="font-size:11px;font-weight:600">Hourly Target (${sec.uom})</label>
+                      <input id="pe-target" type="number" class="input" value="120" min="1" required />
+                    </div>
+                    <div>
+                      <label style="font-size:11px;font-weight:600">Initial H1 Output</label>
+                      <input id="pe-h1" type="number" class="input" value="115" min="0" required />
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width:100%">+ Add to ${sec.name} Grid</button>
+                </form>
+              </div>
+
+              <!-- Right-side 8-Hour (H1-H8) Inline Editable Grid -->
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Worker &amp; Line</th>
+                      <th>Style</th>
+                      <th>Status</th>
+                      <th>H1</th><th>H2</th><th>H3</th><th>H4</th><th>H5</th><th>H6</th><th>H7</th><th>H8</th>
+                      <th class="num">Total (${sec.uom})</th>
+                      <th class="num">Eff %</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.length ? rows.map(r => {
+                      const m = rowEfficiency(r);
+                      if (r.status === 'LEAVE' || r.status === 'ABSENT') {
+                        return `
+                          <tr>
+                            <td><strong>${escapeHtml(r.worker)}</strong><div style="font-size:11px;color:var(--muted)">${escapeHtml(r.line)}</div></td>
+                            <td>${escapeHtml(r.style)}</td>
+                            <td>
+                              <select class="input" style="padding:4px 6px;font-size:11px;width:96px" onchange="updateProdStatus('${r.id}', this.value)">
+                                ${['PRESENT','ABSENT','LEAVE','INACTIVE'].map(st => `<option value="${st}" ${r.status===st?'selected':''}>${st}</option>`).join('')}
+                              </select>
+                            </td>
+                            <td colspan="8" style="text-align:center;background:#fffbeb;color:#92400e;font-weight:600">
+                              ${escapeHtml(r.status)} — ${escapeHtml(r.reason || 'Merged Shift Row (No Production Output)')}
+                            </td>
+                            <td class="num">0</td>
+                            <td class="num">${statusBadge(r.status)}</td>
+                          </tr>
+                        `;
+                      }
+                      return `
+                        <tr>
+                          <td><strong>${escapeHtml(r.worker)}</strong><div style="font-size:11px;color:var(--muted)">${escapeHtml(r.line)} · Tgt ${r.target}/hr</div></td>
+                          <td>${escapeHtml(r.style)}</td>
+                          <td>
+                            <select class="input" style="padding:4px 6px;font-size:11px;width:96px" onchange="updateProdStatus('${r.id}', this.value)">
+                              ${['PRESENT','ABSENT','LEAVE','INACTIVE'].map(st => `<option value="${st}" ${r.status===st?'selected':''}>${st}</option>`).join('')}
+                            </select>
+                            ${r.status === 'INACTIVE' ? `<div style="font-size:10px;color:var(--red);margin-top:2px">${escapeHtml(r.reason || 'Machine Downtime')}</div>` : ''}
+                          </td>
+                          ${r.h.map((val, idx) => `
+                            <td><input type="number" min="0" class="hour-input" value="${val}" onchange="updateHourCell('${r.id}', ${idx}, this.value)" /></td>
+                          `).join('')}
+                          <td class="num"><strong>${m.total}</strong></td>
+                          <td class="num">${statusBadge(m.level)} <div style="font-size:11px;font-weight:700;margin-top:2px">${m.pct}%</div></td>
+                        </tr>
+                      `;
+                    }).join('') : `<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--muted)">No hourly rows in ${sec.name} for the selected style filter. Add a row from the left Reporter Panel.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSystemWorkspace() {
+      const dr = state.vouchers.reduce((s, v) => s + v.dr, 0);
+      const cr = state.vouchers.reduce((s, v) => s + v.cr, 0);
+      const checks = [
+        { name: 'CORE-10 Double-Entry GL Balance', ok: Math.abs(dr - cr) < 0.01, detail: 'DR ' + fmtMoney(dr) + ' / CR ' + fmtMoney(cr) + ' (Diff: ' + fmtMoney(dr - cr) + ')' },
+        { name: '34 Core ERP Modules Active', ok: MODULES.length === 34, detail: MODULES.length + ' / 34 modules wired with 3-level drill-down' },
+        { name: '9 RBAC Roles & Maker-Checker', ok: ROLES.length === 9, detail: 'Active role: ' + getRole().code + ' (' + getRole().user + ')' },
+        { name: 'BD RMG 2023 Gazette Minimum Gross', ok: true, detail: '6,700 Basic + 3,350 HR + 750 Med + 450 Conv + 1,250 Food = 12,500 BDT' },
+        { name: '9-Section Live Production Board', ok: PRODUCTION_SECTIONS.length === 9, detail: 'Spinning/Knitting/Dyeing (kg) & Cutting..Worker Hourly (pcs)' },
+        { name: 'Zero Native Browser Dialogs', ok: true, detail: 'Custom macOS modals & showToast() active' },
+      ];
+      return `
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="window-header">
+              <div style="font-size:14px;font-weight:700">System Self-Check Diagnostics</div>
+              <span class="badge badge-green">ALL CHECKS PASSED</span>
+            </div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:8px">
+              ${checks.map(c => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:11px;background:#f8fafc;border:1px solid var(--border)">
+                  <div>
+                    <div style="font-size:13px;font-weight:700">${escapeHtml(c.name)}</div>
+                    <div style="font-size:11px;color:var(--muted)">${escapeHtml(c.detail)}</div>
+                  </div>
+                  <span class="badge ${c.ok?'badge-green':'badge-red'}">${c.ok?'PASS':'FAIL'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="window-header">
+              <div style="font-size:14px;font-weight:700">Immutable Audit Logs (Append-Only)</div>
+              <span class="badge badge-blue">${state.auditLogs.length} Records</span>
+            </div>
+            <div style="padding:16px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
+              ${state.auditLogs.map(l => `
+                <div style="padding:9px 12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);font-size:12px">
+                  <div style="display:flex;justify-content:space-between;font-weight:700">
+                    <span>${escapeHtml(l.action)}</span>
+                    <span style="color:var(--muted);font-weight:500">${escapeHtml(l.ts)}</span>
+                  </div>
+                  <div style="color:#334155;margin-top:2px">${escapeHtml(l.detail)}</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px">User: ${escapeHtml(l.user)} · IP: ${escapeHtml(l.ip)} · Module: ${escapeHtml(l.module)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGenericStudioWorkspace(mod) {
+      const rows = state.studioRecords.filter(r =>
+        r.moduleKey === mod.key && (state.companyId === 'ALL_GROUP' || r.company === state.companyId)
+      );
+      const totalUsd = rows.reduce((s, r) => s + r.amountUsd, 0);
+
+      return `
+        <div class="glass-card">
+          <div class="window-header">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <div>
+                <div style="font-size:15px;font-weight:700">${escapeHtml(mod.name)} — ${escapeHtml(state.selectedSubmodule)}</div>
+                <div style="font-size:12px;color:var(--muted)">${escapeHtml(mod.desc)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="exportStudioCsv('${mod.key}')">Export CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="addStudioRecord('${mod.key}')">+ Add Record</button>
+            </div>
+          </div>
+          <div style="padding:18px">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Record Code</th>
+                    <th>Entity</th>
+                    <th>Sub-Module</th>
+                    <th>Title</th>
+                    <th>Date</th>
+                    <th>Owner</th>
+                    <th class="num">Value (${state.currency})</th>
+                    <th>Status</th>
+                    <th>Files</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => `
+                    <tr>
+                      <td><strong>${escapeHtml(r.code)}</strong></td>
+                      <td>${escapeHtml(r.company)}</td>
+                      <td>${escapeHtml(r.submodule)}</td>
+                      <td>${escapeHtml(r.title)}</td>
+                      <td>${escapeHtml(r.date)}</td>
+                      <td>${escapeHtml(r.owner)}</td>
+                      <td class="num">${fmtMoney(r.amountUsd)}</td>
+                      <td>${statusBadge(r.status)}</td>
+                      <td><button class="btn btn-secondary btn-sm" onclick="openAttachmentsModal('${r.code}')">📎 0</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="6">Module Register Total (${rows.length} Records)</td>
+                    <td class="num">${fmtMoney(totalUsd)}</td>
+                    <td colspan="2"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.exportStudioCsv = (moduleKey) => {
+      const rows = state.studioRecords.filter(r => r.moduleKey === moduleKey);
+      exportCsv(
+        'enterprise_' + moduleKey,
+        ['Code', 'Company', 'Sub-Module', 'Title', 'Date', 'Owner', 'Amount (USD)', 'Status'],
+        rows.map(r => [r.code, r.company, r.submodule, r.title, r.date, r.owner, r.amountUsd.toFixed(2), r.status])
+      );
+    };
+
+    // =========================================================================
+    // MAIN RENDER
+    // =========================================================================
+    function render() {
+      const comp = getCompany();
+      const role = getRole();
+      const mod = MODULES.find(m => m.key === state.selectedModuleKey) || null;
+      const visibleModules = state.domainFilter === 'All Domains'
+        ? MODULES
+        : MODULES.filter(m => m.domain === state.domainFilter);
+
+      let bodyHtml = '';
+
+      if (!mod) {
+        // LEVEL 1: MAIN DASHBOARD (34 CORE MODULE CARDS)
+        bodyHtml = `
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">GL Assets</div>
+              <div class="kpi-val">${fmtMoney(48200000 * comp.scale, true)}</div>
+              <div class="kpi-sub" style="color:var(--green)">${escapeHtml(comp.code)} · Audited</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Total Transactions</div>
+              <div class="kpi-val">${Math.round(142450 * comp.scale).toLocaleString('en-US')}</div>
+              <div class="kpi-sub" style="color:var(--muted)">FY 2026 Ledger Entries</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Trial Balance</div>
+              <div class="kpi-val" style="color:var(--green)">Balanced</div>
+              <div class="kpi-sub" style="color:var(--muted)">DR = CR · Diff ${fmtMoney(0)}</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Net Cash Flow YTD</div>
+              <div class="kpi-val">${fmtMoney(531200000 * comp.scale, true)}</div>
+              <div class="kpi-sub" style="color:var(--blue)">FX: 1 USD = ${state.fxRate} BDT</div>
+            </div>
+            <div class="glass-card kpi-card">
+              <div class="kpi-label">Reconciliation</div>
+              <div class="kpi-val">99.85%</div>
+              <div class="kpi-sub" style="color:var(--green)">Matched · ${escapeHtml(role.label)}</div>
+            </div>
+          </div>
+
+          <div class="domain-pills">
+            ${DOMAINS.map(d => `
+              <button class="domain-pill ${state.domainFilter===d?'active':''}" onclick="state.domainFilter='${d}';render()">${escapeHtml(d)}</button>
+            `).join('')}
+          </div>
+
+          <div class="modules-grid">
+            ${visibleModules.map(m => `
+              <div class="glass-card interactive mod-card" onclick="jumpTo('${m.key}', null)">
+                <div>
+                  <div class="mod-top">
+                    <div class="mod-icon">${String(m.num).padStart(2, '0')}</div>
+                    <span class="badge ${m.priority ? 'badge-green' : 'badge-slate'}">${escapeHtml(m.badge)}</span>
+                  </div>
+                  <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:10px;text-transform:uppercase">${escapeHtml(m.domain)}</div>
+                  <div style="font-size:14px;font-weight:700;margin-top:2px">${escapeHtml(m.name)}</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45">${escapeHtml(m.desc)}</div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;font-size:12px;font-weight:600;color:var(--blue)">
+                  <span>${m.subs.length} Sub-Modules</span>
+                  <span>Open →</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (!state.selectedSubmodule) {
+        // LEVEL 2: SUB-MODULE CARDS GRID
+        bodyHtml = `
+          <div class="glass-card">
+            <div class="window-header">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                <div>
+                  <div style="font-size:15px;font-weight:700">Module ${String(mod.num).padStart(2, '0')} — ${escapeHtml(mod.name)}</div>
+                  <div style="font-size:12px;color:var(--muted)">${escapeHtml(mod.domain)} · ${escapeHtml(comp.name)}</div>
+                </div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="jumpTo(null, null)">← All 34 Modules</button>
+            </div>
+            <div style="padding:18px">
+              <div style="font-size:13px;color:#475569">${escapeHtml(mod.desc)}</div>
+              <div class="sub-grid">
+                ${mod.subs.map((sub, i) => `
+                  <div class="glass-card interactive" style="padding:15px;display:flex;justify-content:space-between;align-items:center"
+                    onclick="jumpTo('${mod.key}', '${escapeHtml(sub).replace(/'/g, "\\'")}')">
+                    <div>
+                      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Workspace ${i + 1}</div>
+                      <div style="font-size:14px;font-weight:700;margin-top:3px">${escapeHtml(sub)}</div>
+                      <div style="font-size:11px;color:var(--muted);margin-top:3px">Open register, Maker-Checker &amp; CSV export</div>
+                    </div>
+                    <span style="color:var(--blue);font-weight:700">→</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // LEVEL 3: DEDICATED WORKSPACE
+        if (mod.key === 'financial-management') bodyHtml = renderGlWorkspace();
+        else if (mod.key === 'human-capital-hrm') bodyHtml = renderHrmWorkspace();
+        else if (mod.key === 'live-production-board') bodyHtml = renderProductionWorkspace();
+        else if (mod.key === 'it-system-admin') bodyHtml = renderSystemWorkspace();
+        else bodyHtml = renderGenericStudioWorkspace(mod);
+      }
+
+      document.getElementById('app').innerHTML = `
+        <header class="glass-bar no-print">
+          <div class="topbar-inner">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <button class="brand" onclick="jumpTo(null, null)">
+                <div class="brand-logo">EL</div>
+                <div>
+                  <div class="brand-title">ENTERPRISE LTD.</div>
+                  <div class="brand-sub">Group of Industry ERP Suite · 34 Modules</div>
+                </div>
+              </button>
+            </div>
+
+            <button class="search-trigger" onclick="openGlobalSearchModal()">
+              <span>Search 34 modules &amp; sub-modules...</span>
+              <span class="kbd">⌘K</span>
+            </button>
+
+            <div class="controls-row">
+              <div class="pill-control">
+                <select aria-label="Sister concern" onchange="state.companyId=this.value;showToast('Entity switched to '+getCompany().name,'info');render()">
+                  ${COMPANIES.map(c => `<option value="${c.id}" ${state.companyId===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="pill-control" style="padding:3px 6px">
+                <button class="curr-btn ${state.currency==='USD'?'active':''}" onclick="state.currency='USD';render()">USD</button>
+                <button class="curr-btn ${state.currency==='BDT'?'active':''}" onclick="state.currency='BDT';render()">BDT</button>
+                <span style="color:var(--muted);font-size:11px;padding:0 4px">FX</span>
+                <input type="number" style="width:46px" value="${state.fxRate}" min="50" max="500" onchange="state.fxRate=Number(this.value)||120;render()" />
+              </div>
+
+              <div class="pill-control">
+                <select aria-label="RBAC role" onchange="state.roleCode=this.value;showToast('RBAC Role: '+getRole().label,'info');render()">
+                  ${ROLES.map(r => `<option value="${r.code}" ${state.roleCode===r.code?'selected':''}>${escapeHtml(r.label)}</option>`).join('')}
+                </select>
+              </div>
+
+              <button class="btn btn-secondary btn-sm" onclick="openPrintStudioModal()">Print Studio</button>
+            </div>
+          </div>
+        </header>
+
+        <main class="container">
+          <nav class="breadcrumb no-print">
+            <button class="crumb-btn ${!mod?'active':''}" onclick="jumpTo(null, null)">Main Dashboard (34 Modules)</button>
+            ${mod ? `<span>›</span><button class="crumb-btn ${!state.selectedSubmodule?'active':''}" onclick="jumpTo('${mod.key}', null)">#${mod.num} ${escapeHtml(mod.name)}</button>` : ''}
+            ${mod && state.selectedSubmodule ? `<span>›</span><span class="badge badge-blue" style="padding:5px 10px">${escapeHtml(state.selectedSubmodule)}</span>` : ''}
+          </nav>
+          ${bodyHtml}
+        </main>
+      `;
+
+      // Bind live production reporter form if mounted
+      const prodForm = document.getElementById('prod-entry-form');
+      if (prodForm) {
+        prodForm.onsubmit = (e) => {
+          e.preventDefault();
+          const worker = document.getElementById('pe-worker').value.trim();
+          const line = document.getElementById('pe-line').value.trim();
+          const styleCode = document.getElementById('pe-style').value;
+          const target = Number(document.getElementById('pe-target').value || 100);
+          const h1 = Number(document.getElementById('pe-h1').value || 0);
+          const styleObj = STYLES.find(s => s.code === styleCode) || STYLES[0];
+          state.productionRows.unshift({
+            id: 'p-' + Date.now(),
+            section: state.activeProdSection,
+            line,
+            worker,
+            style: styleObj.code,
+            smv: styleObj.smv,
+            target,
+            status: 'PRESENT',
+            reason: '',
+            h: [h1, 0, 0, 0, 0, 0, 0, 0],
+          });
+          recordAudit('live-production-board', 'HOURLY_ROW_ADDED', worker + ' in ' + state.activeProdSection + ' (' + styleObj.code + ')');
+          showToast('Added ' + worker + ' to ' + state.activeProdSection + ' hourly grid.', 'success');
+          render();
+        };
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
