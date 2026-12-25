@@ -1,9 +1,10 @@
 import { Plus, ScanBarcode } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import { AttachmentDrawerModal, ClientAttachment } from './AttachmentDrawerModal';
+import { ClientAttachment } from './AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from './DataTable';
 import { GlassCard } from './GlassCard';
 import { Modal } from './Modal';
+import { RecordViewModal } from './RecordViewModal';
 import { ErpModuleMeta } from '../store/erpCatalog';
 import { useErp } from '../store/ErpContext';
 import { formatMoney } from '../utils/currency';
@@ -52,7 +53,8 @@ export const GenericModuleStudio: React.FC<{
   });
 
   const [attachments, setAttachments] = useState<ClientAttachment[]>([]);
-  const [attRecordId, setAttRecordId] = useState<string | null>(null);
+  const [viewRow, setViewRow] = useState<StudioRow | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newAmount, setNewAmount] = useState(12500);
@@ -118,6 +120,21 @@ export const GenericModuleStudio: React.FC<{
       status: 'DRAFT',
     };
     setRecords((prev) => [row, ...prev]);
+    if (pendingFiles.length > 0) {
+      const created: ClientAttachment[] = pendingFiles.map((f, idx) => ({
+        id: `att-${Date.now()}-${idx}`,
+        companyId: row.companyCode,
+        moduleKey: moduleMeta.key,
+        recordId: row.recordCode,
+        fileName: f.name,
+        fileUrl: URL.createObjectURL(f),
+        mimeType: f.type || 'application/octet-stream',
+        fileSizeBytes: f.size,
+        createdAt: row.recordDate,
+      }));
+      setAttachments((prev) => [...created, ...prev]);
+      setPendingFiles([]);
+    }
     setNewTitle('');
     setAddModalOpen(false);
     showToast(`Created ${recordCode} in ${submoduleName}.`, 'success');
@@ -222,7 +239,7 @@ export const GenericModuleStudio: React.FC<{
             dateAccessor={(r) => r.recordDate}
             searchAccessor={(r) => `${r.recordCode} ${r.title} ${r.submodule} ${r.ownerName}`}
             onBulkAction={handleBulkAction}
-            onAttachmentClick={(r) => setAttRecordId(r.recordCode)}
+            onViewClick={(r) => setViewRow(r)}
             toolbarRight={
               <button
                 type="button"
@@ -271,6 +288,17 @@ export const GenericModuleStudio: React.FC<{
               required
             />
           </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              Attach Supporting Files (PDF / Image)
+            </label>
+            <input
+              type="file"
+              multiple
+              onChange={(e) => setPendingFiles(Array.from(e.target.files || []))}
+              className="erp-input"
+            />
+          </div>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setAddModalOpen(false)} className="erp-btn-secondary">
               Cancel
@@ -282,14 +310,26 @@ export const GenericModuleStudio: React.FC<{
         </form>
       </Modal>
 
-      <AttachmentDrawerModal
-        open={Boolean(attRecordId)}
-        moduleKey={moduleMeta.key}
-        recordId={attRecordId || ''}
-        attachments={attachments.filter((a) => a.recordId === attRecordId)}
-        onAddAttachment={(att) => setAttachments((prev) => [att, ...prev])}
-        onDeleteAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
-        onClose={() => setAttRecordId(null)}
+      <RecordViewModal
+        open={Boolean(viewRow)}
+        title={viewRow ? `${moduleMeta.name} — ${viewRow.recordCode}` : moduleMeta.name}
+        subtitle={viewRow ? `${viewRow.companyCode} · ${viewRow.submodule} · ${viewRow.recordDate}` : ''}
+        fields={
+          viewRow
+            ? [
+                { label: 'Record Code', value: viewRow.recordCode },
+                { label: 'Entity', value: viewRow.companyCode },
+                { label: 'Sub-Module', value: viewRow.submodule },
+                { label: 'Status', value: viewRow.status },
+                { label: 'Owner', value: viewRow.ownerName },
+                { label: `Value (${currency})`, value: formatMoney(viewRow.amountUsd, currency, fxRateUsdBdt) },
+                { label: 'Title / Summary', value: viewRow.title },
+                { label: 'Record Date', value: viewRow.recordDate },
+              ]
+            : []
+        }
+        attachments={viewRow ? attachments.filter((a) => a.recordId === viewRow.recordCode) : []}
+        onClose={() => setViewRow(null)}
       />
     </div>
   );

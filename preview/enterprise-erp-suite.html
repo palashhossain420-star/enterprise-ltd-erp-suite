@@ -722,6 +722,10 @@
                 <input id="nv-cr" type="number" step="0.01" min="0" value="15000" class="input" required />
               </div>
             </div>
+            <div>
+              <label style="font-size:12px;font-weight:600">Attach Supporting Documents (PDF / Image)</label>
+              <input id="nv-files" type="file" multiple class="input" />
+            </div>
             <div id="nv-balance-msg" style="font-size:12px;font-weight:700;color:var(--green)">Balanced: Diff $0.00</div>
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
               <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
@@ -752,6 +756,7 @@
         const no = type + '-2026-' + Math.floor(11410 + Math.random() * 8000);
         const dr = Number(drEl.value || 0);
         const cr = Number(crEl.value || 0);
+        const fileList = Array.from(document.getElementById('nv-files').files || []);
         const v = {
           id: 'v-' + Date.now(),
           voucher_no: no,
@@ -763,56 +768,116 @@
           dr,
           cr,
           status: 'DRAFT',
-          files: 0,
+          files: fileList.length,
         };
         state.vouchers.unshift(v);
-        recordAudit('financial-management', 'VOUCHER_CREATED_DRAFT', no + ' DR $' + dr + ' / CR $' + cr);
+        saveFilesForRecord(no, fileList);
+        recordAudit('financial-management', 'VOUCHER_CREATED_DRAFT', no + ' DR $' + dr + ' / CR $' + cr + ' (' + fileList.length + ' files)');
         closeModal();
-        showToast('Created ' + no + ' in DRAFT status.', 'success');
+        showToast('Created ' + no + ' in DRAFT status' + (fileList.length ? ' with ' + fileList.length + ' attachment(s).' : '.'), 'success');
         render();
       };
     }
 
-    function openAttachmentsModal(recordId) {
-      const list = state.attachments.filter(a => a.recordId === recordId);
-      openModal(
-        'Central Attachments — ' + recordId,
-        'Upload PDFs or images · Stored with company_id, module_key & record_id',
-        `
-          <div style="margin-bottom:14px">
-            <input type="file" id="att-file-input" class="input" />
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            ${list.length ? list.map(a => `
-              <div class="glass-card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
-                <div>
-                  <div style="font-size:13px;font-weight:600">${escapeHtml(a.fileName)}</div>
-                  <div style="font-size:11px;color:var(--muted)">${escapeHtml(a.mime)} · ${escapeHtml(a.size)}</div>
-                </div>
-                <span class="badge badge-blue">Attached</span>
-              </div>
-            `).join('') : '<div style="text-align:center;padding:18px;color:var(--muted);font-size:13px">No attachments linked to this record yet.</div>'}
-          </div>
-        `
-      );
-      document.getElementById('att-file-input').onchange = (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+    function saveFilesForRecord(recordId, fileList) {
+      for (const file of fileList) {
         state.attachments.unshift({
-          id: 'a-' + Date.now(),
+          id: 'a-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           recordId,
           fileName: file.name,
           mime: file.type || 'application/octet-stream',
           size: Math.max(1, Math.round(file.size / 1024)) + ' KB',
+          url: URL.createObjectURL(file),
         });
-        const v = state.vouchers.find(x => x.voucher_no === recordId);
-        if (v) v.files += 1;
-        recordAudit('it-system-admin', 'ATTACHMENT_UPLOADED', file.name + ' linked to ' + recordId);
-        showToast('Attached ' + file.name + ' to ' + recordId, 'success');
-        openAttachmentsModal(recordId);
-        render();
-      };
+      }
     }
+
+    window.openRecordViewModal = (recordType, recordId) => {
+      let title = 'Record Details — ' + recordId;
+      let subtitle = '';
+      let fields = [];
+
+      if (recordType === 'GL') {
+        const v = state.vouchers.find(x => x.voucher_no === recordId);
+        if (!v) return;
+        title = 'GL Voucher — ' + v.voucher_no;
+        subtitle = v.company + ' · ' + v.category + ' · ' + v.date;
+        fields = [
+          ['Voucher No', v.voucher_no],
+          ['Type / Status', v.type + ' · ' + v.status],
+          ['Sister Concern', v.company],
+          ['Voucher Date', v.date],
+          ['Total Debit (' + state.currency + ')', fmtMoney(v.dr)],
+          ['Total Credit (' + state.currency + ')', fmtMoney(v.cr)],
+          ['Category', v.category],
+          ['Narration', v.narration],
+        ];
+      } else if (recordType === 'EMP') {
+        const e = state.employees.find(x => x.code === recordId);
+        if (!e) return;
+        const gross = Math.round(e.basic + e.basic * 0.5 + 750 + 450 + 1250);
+        title = 'Employee Profile — ' + e.name + ' (' + e.code + ')';
+        subtitle = e.designation + ' · Section ' + e.section + ' · Grade ' + e.grade;
+        fields = [
+          ['Employee Code', e.code],
+          ['HID Barcode UID', 'HID-' + e.code],
+          ['Designation', e.designation],
+          ['Section / Grade', e.section + ' · ' + e.grade],
+          ['Basic Salary (BDT)', fmtBdt(e.basic)],
+          ['2023 Statutory Gross', fmtBdt(gross)],
+          ['Join Date', e.joinDate],
+          ['Blood Group', e.blood],
+        ];
+      } else {
+        const r = state.studioRecords.find(x => x.code === recordId);
+        if (!r) return;
+        title = 'Record Details — ' + r.code;
+        subtitle = r.company + ' · ' + r.submodule + ' · ' + r.date;
+        fields = [
+          ['Record Code', r.code],
+          ['Entity', r.company],
+          ['Sub-Module', r.submodule],
+          ['Status', r.status],
+          ['Owner', r.owner],
+          ['Value (' + state.currency + ')', fmtMoney(r.amountUsd)],
+          ['Title', r.title],
+          ['Record Date', r.date],
+        ];
+      }
+
+      const list = state.attachments.filter(a => a.recordId === recordId);
+      openModal(
+        title,
+        subtitle,
+        `
+          <div class="grid-2" style="margin-bottom:16px">
+            ${fields.map(([k, val]) => `
+              <div style="padding:10px 12px;border-radius:11px;background:#f8fafc;border:1px solid var(--border)">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted)">${escapeHtml(k)}</div>
+                <div style="font-size:13px;font-weight:700;margin-top:2px;color:var(--ink)">${escapeHtml(val)}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px">
+            Attached Documents (${list.length})
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${list.length ? list.map(a => `
+              <div class="glass-card" style="padding:10px 14px">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+                  <div>
+                    <div style="font-size:13px;font-weight:600">${escapeHtml(a.fileName)}</div>
+                    <div style="font-size:11px;color:var(--muted)">${escapeHtml(a.mime)} · ${escapeHtml(a.size)}</div>
+                  </div>
+                  <span class="badge badge-blue">Attached</span>
+                </div>
+                ${a.url && a.mime && a.mime.startsWith('image/') ? `<img src="${a.url}" alt="${escapeHtml(a.fileName)}" style="margin-top:10px;max-height:220px;width:100%;object-fit:contain;border-radius:10px;background:#fff" />` : ''}
+              </div>
+            `).join('') : '<div style="text-align:center;padding:16px;border-radius:11px;border:1px dashed var(--border);color:var(--muted);font-size:12px">No supporting files were attached during entry.</div>'}
+          </div>
+        `
+      );
+    };
 
     // =========================================================================
     // NAVIGATION & DOMAIN ACTIONS
@@ -871,22 +936,53 @@
         return;
       }
       const mod = MODULES.find(m => m.key === moduleKey);
-      const code = moduleKey.slice(0, 3).toUpperCase() + '-2026-' + Math.floor(2000 + Math.random() * 7999);
-      state.studioRecords.unshift({
-        id: 'sr-' + Date.now(),
-        moduleKey,
-        code,
-        company: state.companyId === 'ALL_GROUP' ? 'ENT-TEX' : state.companyId,
-        submodule: state.selectedSubmodule || mod.subs[0],
-        title: (state.selectedSubmodule || mod.name) + ' — New Operational Entry',
-        date: '2026-04-18',
-        amountUsd: 12450,
-        status: 'DRAFT',
-        owner: getRole().user,
-      });
-      recordAudit(moduleKey, 'STUDIO_RECORD_CREATED', code);
-      showToast('Added record ' + code + ' in ' + mod.name, 'success');
-      render();
+      const subName = state.selectedSubmodule || mod.subs[0];
+      openModal(
+        'New Entry — ' + subName,
+        'Module #' + mod.num + ' · ' + mod.name + ' (Attach supporting files during entry)',
+        `
+          <form id="new-studio-form" style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <label style="font-size:12px;font-weight:600">Title / Description</label>
+              <input id="sr-title" class="input" required placeholder="Enter ${escapeHtml(subName)} record summary..." />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600">Value / Amount (USD)</label>
+              <input id="sr-amt" type="number" step="0.01" min="0" value="12450" class="input" required />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600">Attach Supporting Documents (PDF / Image)</label>
+              <input id="sr-files" type="file" multiple class="input" />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Record</button>
+            </div>
+          </form>
+        `
+      );
+      document.getElementById('new-studio-form').onsubmit = (e) => {
+        e.preventDefault();
+        const code = moduleKey.slice(0, 3).toUpperCase() + '-2026-' + Math.floor(2000 + Math.random() * 7999);
+        const fileList = Array.from(document.getElementById('sr-files').files || []);
+        state.studioRecords.unshift({
+          id: 'sr-' + Date.now(),
+          moduleKey,
+          code,
+          company: state.companyId === 'ALL_GROUP' ? 'ENT-TEX' : state.companyId,
+          submodule: subName,
+          title: document.getElementById('sr-title').value.trim(),
+          date: '2026-04-18',
+          amountUsd: Number(document.getElementById('sr-amt').value) || 0,
+          status: 'DRAFT',
+          owner: getRole().user,
+        });
+        saveFilesForRecord(code, fileList);
+        recordAudit(moduleKey, 'STUDIO_RECORD_CREATED', code + ' (' + fileList.length + ' files)');
+        closeModal();
+        showToast('Added record ' + code + ' in ' + mod.name, 'success');
+        render();
+      };
     };
 
     // =========================================================================
@@ -948,7 +1044,7 @@
                     <th class="num">Debit (${state.currency})</th>
                     <th class="num">Credit (${state.currency})</th>
                     <th>Status</th>
-                    <th>Files</th>
+                    <th>View</th>
                     <th>Maker-Checker</th>
                   </tr>
                 </thead>
@@ -967,7 +1063,7 @@
                       <td class="num">${fmtMoney(v.cr)}</td>
                       <td>${statusBadge(v.status)}</td>
                       <td>
-                        <button class="btn btn-secondary btn-sm" onclick="openAttachmentsModal('${v.voucher_no}')">📎 ${v.files}</button>
+                        <button class="btn btn-secondary btn-sm" style="color:var(--blue)" onclick="openRecordViewModal('GL','${v.voucher_no}')">View</button>
                       </td>
                       <td>
                         ${v.status === 'POSTED'
@@ -1053,6 +1149,10 @@
                 <input id="ne-basic" type="number" min="4100" value="6700" class="input" required />
               </div>
             </div>
+            <div>
+              <label style="font-size:12px;font-weight:600">Attach NID / Photo / Appointment Docs (PDF / Image)</label>
+              <input id="ne-files" type="file" multiple class="input" />
+            </div>
             <div style="display:flex;justify-content:flex-end;gap:8px">
               <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
               <button type="submit" class="btn btn-primary">Enroll Employee</button>
@@ -1068,6 +1168,7 @@
           return;
         }
         const basic = Math.max(4100, Number(document.getElementById('ne-basic').value) || 6700);
+        const fileList = Array.from(document.getElementById('ne-files').files || []);
         const emp = {
           code,
           name: document.getElementById('ne-name').value.trim(),
@@ -1079,6 +1180,7 @@
           blood: 'O+',
         };
         state.employees.unshift(emp);
+        saveFilesForRecord(emp.code, fileList);
         state.hrFormDraft.employeeCode = emp.code;
         recordAudit('human-capital-hrm', 'EMPLOYEE_ENROLLED', emp.name + ' (' + emp.code + ') Basic BDT ' + emp.basic);
         closeModal();
@@ -1119,7 +1221,7 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Emp Code</th><th>Full Name</th><th>Designation</th><th>Section</th><th>Grade</th><th class="num">Basic (BDT)</th><th class="num">2023 Gross (BDT)</th><th>Files</th></tr>
+                  <tr><th>Emp Code</th><th>Full Name</th><th>Designation</th><th>Section</th><th>Grade</th><th class="num">Basic (BDT)</th><th class="num">2023 Gross (BDT)</th><th>View</th></tr>
                 </thead>
                 <tbody>
                   ${state.employees.map(e => `
@@ -1131,7 +1233,7 @@
                       <td>${escapeHtml(e.grade)}</td>
                       <td class="num">${fmtBdt(e.basic)}</td>
                       <td class="num"><strong>${fmtBdt(Math.round(e.basic + e.basic * 0.5 + 750 + 450 + 1250))}</strong></td>
-                      <td><button class="btn btn-secondary btn-sm" onclick="openAttachmentsModal('${e.code}')">📎</button></td>
+                      <td><button class="btn btn-secondary btn-sm" style="color:var(--blue)" onclick="openRecordViewModal('EMP','${e.code}')">View</button></td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -1482,7 +1584,7 @@
                     <th>Owner</th>
                     <th class="num">Value (${state.currency})</th>
                     <th>Status</th>
-                    <th>Files</th>
+                    <th>View</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1496,7 +1598,7 @@
                       <td>${escapeHtml(r.owner)}</td>
                       <td class="num">${fmtMoney(r.amountUsd)}</td>
                       <td>${statusBadge(r.status)}</td>
-                      <td><button class="btn btn-secondary btn-sm" onclick="openAttachmentsModal('${r.code}')">📎 0</button></td>
+                      <td><button class="btn btn-secondary btn-sm" style="color:var(--blue)" onclick="openRecordViewModal('STUDIO','${r.code}')">View</button></td>
                     </tr>
                   `).join('')}
                 </tbody>

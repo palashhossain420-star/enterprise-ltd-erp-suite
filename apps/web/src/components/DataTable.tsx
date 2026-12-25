@@ -4,7 +4,7 @@ import {
   ArrowUpDown,
   CheckSquare,
   Download,
-  Paperclip,
+  Eye,
   Search,
   Trash2,
 } from 'lucide-react';
@@ -34,7 +34,7 @@ interface DataTableProps<T extends { id: string; attachmentCount?: number }> {
   dateAccessor?: (row: T) => string;
   searchAccessor?: (row: T) => string;
   onBulkAction?: (action: 'APPROVE' | 'PENDING' | 'DELETE', selectedIds: string[]) => void;
-  onAttachmentClick?: (row: T) => void;
+  onViewClick?: (row: T) => void;
   toolbarRight?: React.ReactNode;
 }
 
@@ -50,7 +50,7 @@ export function DataTable<T extends { id: string; attachmentCount?: number }>({
   dateAccessor,
   searchAccessor,
   onBulkAction,
-  onAttachmentClick,
+  onViewClick,
   toolbarRight,
 }: DataTableProps<T>) {
   const { showToast, requestConfirm } = useErp();
@@ -389,14 +389,14 @@ export function DataTable<T extends { id: string; attachmentCount?: number }>({
                   )}
                 </th>
               ))}
-              {onAttachmentClick && <th className="w-16 px-3 py-3 text-center">Files</th>}
+              {onViewClick && <th className="w-20 px-3 py-3 text-center">View</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {pageRows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={columns.length + (onBulkAction ? 1 : 0) + (onAttachmentClick ? 1 : 0)}
+                  colSpan={columns.length + (onBulkAction ? 1 : 0) + (onViewClick ? 1 : 0)}
                   className="px-4 py-10 text-center text-sm text-slate-400"
                 >
                   No records match the current filters.
@@ -430,16 +430,16 @@ export function DataTable<T extends { id: string; attachmentCount?: number }>({
                       {col.render(row)}
                     </td>
                   ))}
-                  {onAttachmentClick && (
+                  {onViewClick && (
                     <td className="px-3 py-3 text-center">
                       <button
                         type="button"
-                        onClick={() => onAttachmentClick(row)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:border-[#0071e3] hover:text-[#0071e3]"
-                        title="Manage attachments"
+                        onClick={() => onViewClick(row)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#0071e3] hover:border-[#0071e3] hover:bg-blue-50"
+                        title="View full record & attachments"
                       >
-                        <Paperclip className="h-3.5 w-3.5" />
-                        <span>{row.attachmentCount ?? 0}</span>
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>View</span>
                       </button>
                     </td>
                   )}
@@ -465,7 +465,7 @@ export function DataTable<T extends { id: string; attachmentCount?: number }>({
                     {col.footerTotal ? col.footerTotal(sorted) : null}
                   </td>
                 ))}
-                {onAttachmentClick && <td className="px-3 py-3" />}
+                {onViewClick && <td className="px-3 py-3" />}
               </tr>
             </tfoot>
           )}

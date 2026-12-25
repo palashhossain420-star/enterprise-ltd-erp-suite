@@ -1,11 +1,9 @@
 import { ArrowRight, Plus } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import {
-  AttachmentDrawerModal,
-  ClientAttachment,
-} from '../../components/AttachmentDrawerModal';
+import { ClientAttachment } from '../../components/AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { GlassCard } from '../../components/GlassCard';
+import { RecordViewModal } from '../../components/RecordViewModal';
 import { useErp } from '../../store/ErpContext';
 import { formatMoney } from '../../utils/currency';
 
@@ -36,7 +34,8 @@ export const ProcurementStudio: React.FC = () => {
   const { activeCompany, currency, fxRateUsdBdt, activeRole, showToast } = useErp();
   const [rows, setRows] = useState<ProcurementRow[]>(INITIAL_PROC);
   const [attachments, setAttachments] = useState<ClientAttachment[]>([]);
-  const [attDocNo, setAttDocNo] = useState<string | null>(null);
+  const [viewRow, setViewRow] = useState<ProcurementRow | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
 
   const [docType, setDocType] = useState<ProcDocType>('PR');
   const [vendorName, setVendorName] = useState('');
@@ -77,20 +76,33 @@ export const ProcurementStudio: React.FC = () => {
       return;
     }
     const docNo = `${docType}-2026-${Math.floor(6000 + Math.random() * 3900)}`;
-    setRows((prev) => [
-      {
-        id: `pr-${Date.now()}`,
-        docNo,
-        docType,
-        companyCode: activeCompany.isGroup ? 'ENT-TEX' : activeCompany.code,
-        vendorName: vendorName.trim(),
-        itemSummary: itemSummary.trim(),
-        amountUsd: Number(amountUsd) || 0,
-        docDate: new Date().toISOString().slice(0, 10),
-        status: 'DRAFT',
-      },
-      ...prev,
-    ]);
+    const newDoc: ProcurementRow = {
+      id: `pr-${Date.now()}`,
+      docNo,
+      docType,
+      companyCode: activeCompany.isGroup ? 'ENT-TEX' : activeCompany.code,
+      vendorName: vendorName.trim(),
+      itemSummary: itemSummary.trim(),
+      amountUsd: Number(amountUsd) || 0,
+      docDate: new Date().toISOString().slice(0, 10),
+      status: 'DRAFT',
+    };
+    setRows((prev) => [newDoc, ...prev]);
+    if (pendingFiles.length > 0) {
+      const created: ClientAttachment[] = pendingFiles.map((f, idx) => ({
+        id: `att-${Date.now()}-${idx}`,
+        companyId: newDoc.companyCode,
+        moduleKey: 'supply-chain-procurement',
+        recordId: newDoc.docNo,
+        fileName: f.name,
+        fileUrl: URL.createObjectURL(f),
+        mimeType: f.type || 'application/octet-stream',
+        fileSizeBytes: f.size,
+        createdAt: newDoc.docDate,
+      }));
+      setAttachments((prev) => [...created, ...prev]);
+      setPendingFiles([]);
+    }
     setVendorName('');
     setItemSummary('');
     showToast(`Created ${docNo} in DRAFT status.`, 'success');
@@ -215,6 +227,17 @@ export const ProcurementStudio: React.FC = () => {
               required
             />
           </div>
+          <div className="sm:col-span-2 lg:col-span-5">
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              Attach Vendor Quotation / PO / Challan (PDF / Image)
+            </label>
+            <input
+              type="file"
+              multiple
+              onChange={(e) => setPendingFiles(Array.from(e.target.files || []))}
+              className="erp-input"
+            />
+          </div>
           <div className="flex items-end">
             <button type="submit" className="erp-btn-primary w-full">
               <Plus className="h-4 w-4" />
@@ -234,19 +257,29 @@ export const ProcurementStudio: React.FC = () => {
             statusAccessor={(r) => r.status}
             dateAccessor={(r) => r.docDate}
             searchAccessor={(r) => `${r.docNo} ${r.vendorName} ${r.itemSummary}`}
-            onAttachmentClick={(r) => setAttDocNo(r.docNo)}
+            onViewClick={(r) => setViewRow(r)}
           />
         </div>
       </GlassCard>
 
-      <AttachmentDrawerModal
-        open={Boolean(attDocNo)}
-        moduleKey="supply-chain-procurement"
-        recordId={attDocNo || ''}
-        attachments={attachments.filter((a) => a.recordId === attDocNo)}
-        onAddAttachment={(att) => setAttachments((prev) => [att, ...prev])}
-        onDeleteAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
-        onClose={() => setAttDocNo(null)}
+      <RecordViewModal
+        open={Boolean(viewRow)}
+        title={viewRow ? `Procurement ${viewRow.docType} — ${viewRow.docNo}` : 'Procurement Document'}
+        subtitle={viewRow ? `${viewRow.companyCode} · ${viewRow.vendorName} · ${viewRow.docDate}` : ''}
+        fields={
+          viewRow
+            ? [
+                { label: 'Document No', value: viewRow.docNo },
+                { label: 'Stage / Status', value: `${viewRow.docType} · ${viewRow.status}` },
+                { label: 'Vendor', value: viewRow.vendorName },
+                { label: 'Entity', value: viewRow.companyCode },
+                { label: `Amount (${currency})`, value: formatMoney(viewRow.amountUsd, currency, fxRateUsdBdt) },
+                { label: 'Item Scope', value: viewRow.itemSummary },
+              ]
+            : []
+        }
+        attachments={viewRow ? attachments.filter((a) => a.recordId === viewRow.docNo) : []}
+        onClose={() => setViewRow(null)}
       />
     </div>
   );

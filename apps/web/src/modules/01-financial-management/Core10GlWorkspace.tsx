@@ -1,12 +1,10 @@
 import { ArrowRight, CheckCircle2, Plus, ShieldAlert } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import {
-  AttachmentDrawerModal,
-  ClientAttachment,
-} from '../../components/AttachmentDrawerModal';
+import { ClientAttachment } from '../../components/AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { GlassCard } from '../../components/GlassCard';
 import { Modal } from '../../components/Modal';
+import { RecordViewModal } from '../../components/RecordViewModal';
 import { useErp } from '../../store/ErpContext';
 import { formatMoney } from '../../utils/currency';
 
@@ -47,7 +45,8 @@ export const Core10GlWorkspace: React.FC = () => {
   const [vouchers, setVouchers] = useState<GlVoucherRow[]>(INITIAL_VOUCHERS);
   const [attachments, setAttachments] = useState<ClientAttachment[]>(INITIAL_ATTACHMENTS);
   const [newModalOpen, setNewModalOpen] = useState(false);
-  const [activeAttachmentRecord, setActiveAttachmentRecord] = useState<string | null>(null);
+  const [viewRow, setViewRow] = useState<GlVoucherRow | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
 
   // New Voucher Form State
   const [nvCompany, setNvCompany] = useState('ENT-TEX');
@@ -167,6 +166,21 @@ export const Core10GlWorkspace: React.FC = () => {
       status: 'DRAFT',
     };
     setVouchers((prev) => [newRow, ...prev]);
+    if (pendingFiles.length > 0) {
+      const createdAtts: ClientAttachment[] = pendingFiles.map((f, idx) => ({
+        id: `att-${Date.now()}-${idx}`,
+        companyId: nvCompany,
+        moduleKey: 'financial-management',
+        recordId: voucherNo,
+        fileName: f.name,
+        fileUrl: URL.createObjectURL(f),
+        mimeType: f.type || 'application/octet-stream',
+        fileSizeBytes: f.size,
+        createdAt: newRow.voucherDate,
+      }));
+      setAttachments((prev) => [...createdAtts, ...prev]);
+      setPendingFiles([]);
+    }
     setNewModalOpen(false);
     setNvNarration('');
     showToast(`Created ${voucherNo} in DRAFT status.`, 'success');
@@ -321,7 +335,7 @@ export const Core10GlWorkspace: React.FC = () => {
             dateAccessor={(r) => r.voucherDate}
             searchAccessor={(r) => `${r.voucherNo} ${r.narration} ${r.category} ${r.companyCode}`}
             onBulkAction={handleBulkAction}
-            onAttachmentClick={(r) => setActiveAttachmentRecord(r.voucherNo)}
+            onViewClick={(r) => setViewRow(r)}
             toolbarRight={
               <button
                 type="button"
@@ -411,6 +425,23 @@ export const Core10GlWorkspace: React.FC = () => {
             </div>
           </div>
 
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              Attach Supporting Documents (PDF / Image)
+            </label>
+            <input
+              type="file"
+              multiple
+              onChange={(e) => setPendingFiles(Array.from(e.target.files || []))}
+              className="erp-input"
+            />
+            {pendingFiles.length > 0 && (
+              <div className="mt-1 text-xs font-medium text-[#0071e3]">
+                {pendingFiles.length} file(s) ready to attach on save
+              </div>
+            )}
+          </div>
+
           <div
             className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
               nvDebit > 0 && Math.abs(nvDebit - nvCredit) < 0.001
@@ -434,14 +465,26 @@ export const Core10GlWorkspace: React.FC = () => {
         </form>
       </Modal>
 
-      <AttachmentDrawerModal
-        open={Boolean(activeAttachmentRecord)}
-        moduleKey="financial-management"
-        recordId={activeAttachmentRecord || ''}
-        attachments={attachments.filter((a) => a.recordId === activeAttachmentRecord)}
-        onAddAttachment={(att) => setAttachments((prev) => [att, ...prev])}
-        onDeleteAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
-        onClose={() => setActiveAttachmentRecord(null)}
+      <RecordViewModal
+        open={Boolean(viewRow)}
+        title={viewRow ? `GL Voucher — ${viewRow.voucherNo}` : 'GL Voucher'}
+        subtitle={viewRow ? `${viewRow.companyCode} · ${viewRow.category} · ${viewRow.voucherDate}` : ''}
+        fields={
+          viewRow
+            ? [
+                { label: 'Voucher No', value: viewRow.voucherNo },
+                { label: 'Type / Status', value: `${viewRow.voucherType} · ${viewRow.status}` },
+                { label: 'Sister Concern', value: viewRow.companyCode },
+                { label: 'Voucher Date', value: viewRow.voucherDate },
+                { label: `Total Debit (${currency})`, value: formatMoney(viewRow.totalDebitUsd, currency, fxRateUsdBdt) },
+                { label: `Total Credit (${currency})`, value: formatMoney(viewRow.totalCreditUsd, currency, fxRateUsdBdt) },
+                { label: 'Category', value: viewRow.category },
+                { label: 'Narration', value: viewRow.narration },
+              ]
+            : []
+        }
+        attachments={viewRow ? attachments.filter((a) => a.recordId === viewRow.voucherNo) : []}
+        onClose={() => setViewRow(null)}
       />
     </div>
   );

@@ -1,11 +1,9 @@
 import { Plus, Printer } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import {
-  AttachmentDrawerModal,
-  ClientAttachment,
-} from '../../components/AttachmentDrawerModal';
+import { ClientAttachment } from '../../components/AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { GlassCard } from '../../components/GlassCard';
+import { RecordViewModal } from '../../components/RecordViewModal';
 import { useErp } from '../../store/ErpContext';
 import { formatBdt } from '../../utils/currency';
 
@@ -38,7 +36,8 @@ export const NbrMushakStudio: React.FC = () => {
   const { activeCompany, activeRole, showToast } = useErp();
   const [rows, setRows] = useState<MushakRow[]>(INITIAL_MUSHAK);
   const [attachments, setAttachments] = useState<ClientAttachment[]>([]);
-  const [attChallan, setAttChallan] = useState<string | null>(null);
+  const [viewRow, setViewRow] = useState<MushakRow | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
 
   // Live Mushak Calculator Form
   const [formType, setFormType] = useState<MushakFormType>('MUSHAK_6_3');
@@ -80,6 +79,21 @@ export const NbrMushakStudio: React.FC = () => {
       status: 'DRAFT',
     };
     setRows((prev) => [newRow, ...prev]);
+    if (pendingFiles.length > 0) {
+      const created: ClientAttachment[] = pendingFiles.map((f, idx) => ({
+        id: `att-${Date.now()}-${idx}`,
+        companyId: newRow.companyCode,
+        moduleKey: 'taxation-mushak-nbr',
+        recordId: newRow.challanNo,
+        fileName: f.name,
+        fileUrl: URL.createObjectURL(f),
+        mimeType: f.type || 'application/octet-stream',
+        fileSizeBytes: f.size,
+        createdAt: newRow.filingDate,
+      }));
+      setAttachments((prev) => [...created, ...prev]);
+      setPendingFiles([]);
+    }
     setCounterparty('');
     showToast(`Issued NBR ${challanNo} (${formatBdt(computedVatBdt)} VAT/Tax)`, 'success');
   };
@@ -230,6 +244,17 @@ export const NbrMushakStudio: React.FC = () => {
               <option value={0}>0% (Export Zero-Rated)</option>
             </select>
           </div>
+          <div className="sm:col-span-2 lg:col-span-5">
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              Attach Challan / Mushak PDF or Scan
+            </label>
+            <input
+              type="file"
+              multiple
+              onChange={(e) => setPendingFiles(Array.from(e.target.files || []))}
+              className="erp-input"
+            />
+          </div>
           <div className="flex flex-col justify-end">
             <div className="mb-1 text-[11px] font-bold text-[#0071e3]">
               Computed: {formatBdt(computedVatBdt)}
@@ -252,19 +277,29 @@ export const NbrMushakStudio: React.FC = () => {
             statusAccessor={(r) => r.status}
             dateAccessor={(r) => r.filingDate}
             searchAccessor={(r) => `${r.challanNo} ${r.counterparty} ${r.counterpartyBin}`}
-            onAttachmentClick={(r) => setAttChallan(r.challanNo)}
+            onViewClick={(r) => setViewRow(r)}
           />
         </div>
       </GlassCard>
 
-      <AttachmentDrawerModal
-        open={Boolean(attChallan)}
-        moduleKey="taxation-mushak-nbr"
-        recordId={attChallan || ''}
-        attachments={attachments.filter((a) => a.recordId === attChallan)}
-        onAddAttachment={(att) => setAttachments((prev) => [att, ...prev])}
-        onDeleteAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
-        onClose={() => setAttChallan(null)}
+      <RecordViewModal
+        open={Boolean(viewRow)}
+        title={viewRow ? `NBR Challan — ${viewRow.challanNo}` : 'NBR Challan'}
+        subtitle={viewRow ? `${viewRow.companyCode} · ${viewRow.formType.replace(/_/g, ' ')} · ${viewRow.filingDate}` : ''}
+        fields={
+          viewRow
+            ? [
+                { label: 'Challan No', value: viewRow.challanNo },
+                { label: 'NBR Form', value: viewRow.formType.replace(/_/g, ' ') },
+                { label: 'Counterparty', value: viewRow.counterparty },
+                { label: '13-Digit BIN', value: viewRow.counterpartyBin },
+                { label: 'Taxable Base (BDT)', value: formatBdt(viewRow.taxableBdt) },
+                { label: `VAT / Tax (${viewRow.vatRatePct}%)`, value: formatBdt(viewRow.vatTaxBdt) },
+              ]
+            : []
+        }
+        attachments={viewRow ? attachments.filter((a) => a.recordId === viewRow.challanNo) : []}
+        onClose={() => setViewRow(null)}
       />
     </div>
   );

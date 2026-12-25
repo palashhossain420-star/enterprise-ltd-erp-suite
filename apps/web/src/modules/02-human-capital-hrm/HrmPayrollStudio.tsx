@@ -1,12 +1,10 @@
 import { Plus, Printer, ScanBarcode, UserPlus } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import {
-  AttachmentDrawerModal,
-  ClientAttachment,
-} from '../../components/AttachmentDrawerModal';
+import { ClientAttachment } from '../../components/AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { GlassCard } from '../../components/GlassCard';
 import { Modal } from '../../components/Modal';
+import { RecordViewModal } from '../../components/RecordViewModal';
 import { useErp } from '../../store/ErpContext';
 import { formatBdt } from '../../utils/currency';
 import { useHidBarcodeScanner } from '../../utils/hidScanner';
@@ -68,7 +66,8 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
   const [activeTab, setActiveTab] = useState<HrmTab>(() => resolveInitialTab(initialSubmodule));
   const [employees, setEmployees] = useState<EmployeeRow[]>(INITIAL_EMPLOYEES);
   const [attachments, setAttachments] = useState<ClientAttachment[]>([]);
-  const [attRecordId, setAttRecordId] = useState<string | null>(null);
+  const [viewEmp, setViewEmp] = useState<EmployeeRow | null>(null);
+  const [empFiles, setEmpFiles] = useState<File[]>([]);
   const [addEmpOpen, setAddEmpOpen] = useState(false);
   const [lastScannedBadge, setLastScannedBadge] = useState<string | null>(null);
 
@@ -197,6 +196,21 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
     };
 
     setEmployees((prev) => [newEmp, ...prev]);
+    if (empFiles.length > 0) {
+      const created: ClientAttachment[] = empFiles.map((f, idx) => ({
+        id: `att-${Date.now()}-${idx}`,
+        companyId: newEmp.companyCode,
+        moduleKey: 'human-capital-hrm',
+        recordId: newEmp.code,
+        fileName: f.name,
+        fileUrl: URL.createObjectURL(f),
+        mimeType: f.type || 'application/octet-stream',
+        fileSizeBytes: f.size,
+        createdAt: newEmp.joinDate,
+      }));
+      setAttachments((prev) => [...created, ...prev]);
+      setEmpFiles([]);
+    }
     setSelectedEmpCode(newEmp.code);
     setEmpCode(`TEX-${1007 + employees.length}`);
     setEmpName('');
@@ -357,7 +371,7 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
                 statusAccessor={(r) => r.status}
                 dateAccessor={(r) => r.joinDate}
                 searchAccessor={(r) => `${r.code} ${r.name} ${r.designation} ${r.section} ${r.barcodeUid}`}
-                onAttachmentClick={(r) => setAttRecordId(r.code)}
+                onViewClick={(r) => setViewEmp(r)}
                 toolbarRight={
                   <button type="button" onClick={() => setAddEmpOpen(true)} className="erp-btn-primary">
                     <Plus className="h-4 w-4" />
@@ -759,6 +773,18 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
             </div>
           </div>
 
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">
+              Attach NID / Photo / Appointment Docs (PDF / Image)
+            </label>
+            <input
+              type="file"
+              multiple
+              onChange={(e) => setEmpFiles(Array.from(e.target.files || []))}
+              className="erp-input"
+            />
+          </div>
+
           <div className="rounded-xl bg-blue-50/80 px-3.5 py-2.5 text-xs font-semibold text-[#0071e3]">
             Auto-Computed 2023 Statutory Gross: {formatBdt(Math.round(empBasic + empBasic * 0.5 + 750 + 450 + 1250))} · HID Badge: HID-{empCode.toUpperCase()}
           </div>
@@ -774,14 +800,26 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
         </form>
       </Modal>
 
-      <AttachmentDrawerModal
-        open={Boolean(attRecordId)}
-        moduleKey="human-capital-hrm"
-        recordId={attRecordId || ''}
-        attachments={attachments.filter((a) => a.recordId === attRecordId)}
-        onAddAttachment={(att) => setAttachments((prev) => [att, ...prev])}
-        onDeleteAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
-        onClose={() => setAttRecordId(null)}
+      <RecordViewModal
+        open={Boolean(viewEmp)}
+        title={viewEmp ? `Employee Profile — ${viewEmp.name} (${viewEmp.code})` : 'Employee Profile'}
+        subtitle={viewEmp ? `${viewEmp.companyCode} · ${viewEmp.designation} · Grade ${viewEmp.grade}` : ''}
+        fields={
+          viewEmp
+            ? [
+                { label: 'Employee Code', value: viewEmp.code },
+                { label: 'HID Barcode UID', value: viewEmp.barcodeUid },
+                { label: 'Department / Section', value: `${viewEmp.department} · ${viewEmp.section}` },
+                { label: 'Join Date / Blood Group', value: `${viewEmp.joinDate} · ${viewEmp.bloodGroup}` },
+                { label: 'Basic Salary (BDT)', value: formatBdt(viewEmp.basicBdt) },
+                { label: '2023 Statutory Gross', value: formatBdt(viewEmp.grossBdt) },
+                { label: 'Mobile Phone', value: viewEmp.phone },
+                { label: 'Status', value: viewEmp.status },
+              ]
+            : []
+        }
+        attachments={viewEmp ? attachments.filter((a) => a.recordId === viewEmp.code) : []}
+        onClose={() => setViewEmp(null)}
       />
     </div>
   );
