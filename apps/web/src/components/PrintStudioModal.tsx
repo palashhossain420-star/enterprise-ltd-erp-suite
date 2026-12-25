@@ -1,9 +1,11 @@
 import { Printer } from 'lucide-react';
 import React, { useState } from 'react';
+import { INITIAL_PRODUCTS, INITIAL_VARIANTS } from '../store/dualModeCatalog';
 import { useErp } from '../store/ErpContext';
+import { formatMoney } from '../utils/currency';
 import { Modal } from './Modal';
 
-type PrintFormat = 'CR80' | 'A4' | 'LEGAL' | 'THERMAL_80' | 'BARCODE_5025';
+type PrintFormat = 'CR80' | 'A4' | 'LEGAL' | 'THERMAL_80' | 'BARCODE_3825' | 'BARCODE_5025';
 
 interface PrintStudioModalProps {
   open: boolean;
@@ -42,33 +44,54 @@ const PROFILES: Array<{
     id: 'THERMAL_80',
     code: 'PRT-POS80',
     label: '80mm Thermal Roll',
-    spec: '80 mm × Auto · Gate Pass & POS Receipt',
+    spec: '80 mm × Auto · Retail POS Receipt & Gate Pass',
     cssRule: '@page { size: 80mm auto; margin: 2mm; }',
+  },
+  {
+    id: 'BARCODE_3825',
+    code: 'PRT-BAR3825',
+    label: '38×25mm Barcode Label',
+    spec: '38 × 25 mm · 300 DPI · Retail Hangtag (product_variants.barcode)',
+    cssRule: '@page { size: 38mm 25mm; margin: 1mm; }',
   },
   {
     id: 'BARCODE_5025',
     code: 'PRT-BAR5025',
     label: '50×25mm Barcode Label',
-    spec: '50 × 25 mm · 300 DPI · SKU / Carton Tag',
+    spec: '50 × 25 mm · 300 DPI · SKU & Carton Tag (product_variants.barcode)',
     cssRule: '@page { size: 50mm 25mm; margin: 1mm; }',
   },
 ];
 
 export const PrintStudioModal: React.FC<PrintStudioModalProps> = ({ open, onClose }) => {
-  const { activeCompany, showToast } = useErp();
-  const [selectedFormat, setSelectedFormat] = useState<PrintFormat>('CR80');
+  const { activeCompany, currency, fxRateUsdBdt, showToast } = useErp();
+  const [selectedFormat, setSelectedFormat] = useState<PrintFormat>('BARCODE_5025');
+  const [selectedVariantId, setSelectedVariantId] = useState(INITIAL_VARIANTS[0].id);
+  const [labelCopies, setLabelCopies] = useState<number>(4);
+
   const activeProfile = PROFILES.find((p) => p.id === selectedFormat) || PROFILES[0];
+  const activeVariant =
+    INITIAL_VARIANTS.find((v) => v.id === selectedVariantId) || INITIAL_VARIANTS[0];
+  const parentProduct =
+    INITIAL_PRODUCTS.find((p) => p.id === activeVariant.product_id) || INITIAL_PRODUCTS[0];
 
   const handlePrint = () => {
-    showToast(`Sending ${activeProfile.label} (${activeProfile.code}) to print queue`, 'success');
+    showToast(
+      `Sending ${activeProfile.label} (${activeProfile.code}${
+        selectedFormat === 'BARCODE_3825' || selectedFormat === 'BARCODE_5025'
+          ? ` · ${activeVariant.barcode} × ${labelCopies}`
+          : ''
+      }) to print queue`,
+      'success'
+    );
     window.print();
   };
 
   return (
     <Modal
       open={open}
-      title="Print Studio — Multi-Format Hardware Profiles"
-      subtitle="Calibrated CSS @page rules for CR80 PVC ID, A4, Legal, 80mm Thermal, and 50×25mm Barcode"
+      title="ID & Print Studio — Multi-Format Hardware Profiles"
+      subtitle="Calibrated CSS @page rules for CR80 PVC ID, A4, Legal, 80mm Thermal, and 38×25mm / 50×25mm Variant Barcode Labels"
       onClose={onClose}
       maxWidthClass="sm:max-w-3xl"
     >
@@ -129,22 +152,72 @@ export const PrintStudioModal: React.FC<PrintStudioModalProps> = ({ open, onClos
           {selectedFormat === 'THERMAL_80' && (
             <div className="print-thermal-80 mx-auto max-w-[300px] rounded-xl border border-dashed border-slate-300 bg-white p-4 font-mono text-xs text-slate-800">
               <div className="text-center font-bold">{activeCompany.name}</div>
-              <div className="text-center text-[11px] text-slate-500">RETURNABLE GATE PASS (RGP)</div>
+              <div className="text-center text-[11px] text-slate-500">80MM THERMAL RECEIPT / GATE PASS</div>
               <div className="my-2 border-t border-dashed border-slate-300" />
-              <div>Pass No: RGP-2026-0418</div>
-              <div>Vehicle: DM-TA-14-8821</div>
-              <div>Holder : Sajib Engineering Works</div>
-              <div>Items  : 2x Juki Servo Motors</div>
+              <div>SKU    : {activeVariant.sku}</div>
+              <div>Barcode: {activeVariant.barcode}</div>
+              <div>MRP    : {formatMoney(parentProduct.mrp, currency, fxRateUsdBdt)}</div>
               <div className="my-2 border-t border-dashed border-slate-300" />
-              <div className="text-center tracking-widest">||| GP-BC-0418 |||</div>
+              <div className="text-center tracking-widest">||| {activeVariant.barcode} |||</div>
             </div>
           )}
 
-          {selectedFormat === 'BARCODE_5025' && (
-            <div className="print-barcode-5025 mx-auto max-w-[240px] rounded-lg border border-slate-300 bg-white p-3 text-center">
-              <div className="text-[11px] font-bold text-[#1d1d1f]">SKU-YRN-30C · BIN-A12</div>
-              <div className="my-1 font-mono text-lg tracking-widest">|||||||||||||||</div>
-              <div className="font-mono text-[10px] text-slate-600">8941000001001 · 30s Combed Yarn</div>
+          {(selectedFormat === 'BARCODE_3825' || selectedFormat === 'BARCODE_5025') && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                    Select Product Variant (`product_variants.barcode`)
+                  </label>
+                  <select
+                    value={selectedVariantId}
+                    onChange={(e) => setSelectedVariantId(e.target.value)}
+                    className="erp-input"
+                  >
+                    {INITIAL_VARIANTS.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.sku} · {v.style_code} ({v.size}/{v.color}) — {v.barcode}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600">Label Copies</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={labelCopies}
+                    onChange={(e) => setLabelCopies(Math.max(1, Number(e.target.value) || 1))}
+                    className="erp-input"
+                  />
+                </div>
+              </div>
+
+              <div
+                className={`mx-auto rounded-lg border border-slate-300 bg-white p-3 text-center shadow-sm ${
+                  selectedFormat === 'BARCODE_3825' ? 'max-w-[205px]' : 'max-w-[265px]'
+                }`}
+              >
+                <div className="truncate text-[10px] font-bold uppercase text-[#1d1d1f]">
+                  {activeCompany.name}
+                </div>
+                <div className="truncate text-[11px] font-semibold text-slate-700">
+                  {activeVariant.style_code} · {activeVariant.size} / {activeVariant.color}
+                </div>
+                <div className="my-1 font-mono text-lg leading-none tracking-widest text-[#1d1d1f]">
+                  || ||| | |||| ||| | ||
+                </div>
+                <div className="font-mono text-[10px] font-semibold text-slate-600">
+                  {activeVariant.barcode}
+                </div>
+                <div className="mt-1 flex items-center justify-between border-t border-slate-200 pt-1 text-[10px] font-bold">
+                  <span>{activeVariant.sku}</span>
+                  <span className="text-[#0071e3]">
+                    MRP {formatMoney(parentProduct.mrp, currency, fxRateUsdBdt)}
+                  </span>
+                </div>
+              </div>
             </div>
           )}
 
@@ -155,7 +228,7 @@ export const PrintStudioModal: React.FC<PrintStudioModalProps> = ({ open, onClos
                 <span>Format: {activeProfile.label}</span>
               </div>
               <p className="mt-3 leading-relaxed">
-                Ready to print vouchers, trial balances, statutory Bangladesh RMG 2023 payroll registers, and English HR letters using native browser print CSS <code>@page</code> margins.
+                Ready to print vouchers, trial balances, wholesale packing lists, statutory Bangladesh RMG 2023 payroll registers, and English HR letters using native browser print CSS <code>@page</code> margins.
               </p>
             </div>
           )}

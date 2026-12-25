@@ -433,6 +433,42 @@ VALUES
     ('10000000-0000-0000-0000-000000000002', 'SKU-STL-BLT', '8941000002001', 'Grade 500W MS Steel Billets',      'Heavy Metals',  'Sitakunda Yard 1',      'BAY-S01', 'mt',  'FIFO',          1450.00,   300.00,540.0000)
 ON CONFLICT (sku_code) DO NOTHING;
 
+INSERT INTO printer_profiles (company_id, profile_code, profile_name, paper_format, width_mm, height_mm, dpi, orientation, css_page_rule, is_default)
+VALUES
+    ('10000000-0000-0000-0000-000000000000', 'PRT-BAR3825', '38x25mm Retail Hangtag Barcode Label', 'BARCODE_38X25MM', 38.00, 25.00, 300, 'LANDSCAPE', '@page { size: 38mm 25mm; margin: 1mm; }', FALSE)
+ON CONFLICT (profile_code) DO NOTHING;
+
+-- Dual-Mode Selling: Parent Styles & Child Variants (Base UoM = PCS, WH-BULK vs SR-RETAIL)
+INSERT INTO products (id, company_id, style_code, name, category, mrp, wholesale_price, dealer_price, pack_ratio)
+VALUES
+    ('82000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'HM-Polo-09',       'Classic Pique Polo Shirt',       'Knitwear', 18.00, 11.50,  9.80, '{"S":2,"M":4,"L":4,"XL":2}'::jsonb),
+    ('82000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'ZR-Denim-03',      'Relaxed Tapered Selvedge Denim', 'Denim',    34.00, 22.00, 19.25, '{"S":2,"M":4,"L":4,"XL":2}'::jsonb),
+    ('82000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001', 'Nordic Hoodie-v2', 'Heavy Brushed Fleece Hoodie v2', 'Outerwear',29.00, 18.50, 16.00, '{"S":2,"M":4,"L":4,"XL":2}'::jsonb)
+ON CONFLICT (style_code) DO NOTHING;
+
+INSERT INTO product_variants (product_id, sku, barcode, size, color, stock_by_location)
+VALUES
+    ('82000000-0000-0000-0000-000000000001', 'HMP09-NVY-S',  '8942001001011', 'S',  'Navy',     '{"WH-BULK":480,"SR-RETAIL":24}'::jsonb),
+    ('82000000-0000-0000-0000-000000000001', 'HMP09-NVY-M',  '8942001001028', 'M',  'Navy',     '{"WH-BULK":720,"SR-RETAIL":36}'::jsonb),
+    ('82000000-0000-0000-0000-000000000001', 'HMP09-NVY-L',  '8942001001035', 'L',  'Navy',     '{"WH-BULK":640,"SR-RETAIL":32}'::jsonb),
+    ('82000000-0000-0000-0000-000000000001', 'HMP09-NVY-XL', '8942001001042', 'XL', 'Navy',     '{"WH-BULK":360,"SR-RETAIL":18}'::jsonb),
+    ('82000000-0000-0000-0000-000000000002', 'ZRD03-IND-S',  '8942002002018', 'S',  'Indigo',   '{"WH-BULK":300,"SR-RETAIL":15}'::jsonb),
+    ('82000000-0000-0000-0000-000000000002', 'ZRD03-IND-M',  '8942002002025', 'M',  'Indigo',   '{"WH-BULK":520,"SR-RETAIL":28}'::jsonb),
+    ('82000000-0000-0000-0000-000000000002', 'ZRD03-IND-L',  '8942002002032', 'L',  'Indigo',   '{"WH-BULK":480,"SR-RETAIL":25}'::jsonb),
+    ('82000000-0000-0000-0000-000000000002', 'ZRD03-IND-XL', '8942002002049', 'XL', 'Indigo',   '{"WH-BULK":240,"SR-RETAIL":12}'::jsonb),
+    ('82000000-0000-0000-0000-000000000003', 'NHV2-CHR-S',   '8942003003015', 'S',  'Charcoal', '{"WH-BULK":280,"SR-RETAIL":14}'::jsonb),
+    ('82000000-0000-0000-0000-000000000003', 'NHV2-CHR-M',   '8942003003022', 'M',  'Charcoal', '{"WH-BULK":440,"SR-RETAIL":22}'::jsonb),
+    ('82000000-0000-0000-0000-000000000003', 'NHV2-CHR-L',   '8942003003039', 'L',  'Charcoal', '{"WH-BULK":420,"SR-RETAIL":20}'::jsonb),
+    ('82000000-0000-0000-0000-000000000003', 'NHV2-CHR-XL',  '8942003003046', 'XL', 'Charcoal', '{"WH-BULK":220,"SR-RETAIL":10}'::jsonb)
+ON CONFLICT (sku) DO NOTHING;
+
+INSERT INTO dealers (company_id, dealer_code, dealer_name, tier, credit_limit_usd, current_balance_usd)
+VALUES
+    ('10000000-0000-0000-0000-000000000001', 'DLR-DHK-01', 'Dhaka Metro Apparel Distributors', 'DEALER',    25000.00,  8400.00),
+    ('10000000-0000-0000-0000-000000000001', 'DLR-CTG-02', 'Chattogram Port Trade House',      'DEALER',    15000.00, 12900.00),
+    ('10000000-0000-0000-0000-000000000001', 'WHL-SYL-03', 'Sylhet Grand Wholesale Mart',      'WHOLESALE', 40000.00,  5000.00)
+ON CONFLICT (dealer_code) DO NOTHING;
+
 -- Initial Immutable Audit Log Entry
 INSERT INTO audit_logs (company_id, user_id, ip_address, module_key, entity_type, entity_id, action, old_data, new_data)
 VALUES

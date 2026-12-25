@@ -309,7 +309,7 @@
       { key: 'supply-chain-procurement', num: 11, name: 'Supply Chain & Procurement', domain: 'Supply Chain & Logistics', badge: 'Maker-Checker', desc: 'PR, RFQ, PO, Vendor Sourcing, GRN & Supplier Portal', subs: ['Purchase Requisition (PR)', 'RFQ', 'Purchase Orders (PO)', 'Vendor Sourcing', 'GRN', 'Supplier Portal'] },
       { key: 'inventory-warehouse', num: 12, name: 'Inventory & Warehouse', domain: 'Supply Chain & Logistics', badge: 'FIFO / HID', desc: 'SKU/Barcode Master, Multi-Site Bin Control, FIFO/Avg Valuation, Cycle Count & RMA', subs: ['SKU / Barcode Master', 'Multi-Site Bin Control', 'FIFO / Avg Valuation', 'Cycle Count', 'RMA'] },
       { key: 'manufacturing-mes', num: 13, name: 'Manufacturing & Production', domain: 'Manufacturing & Floor', badge: 'MES Live', desc: 'MPS, MRP, BOM & Routing, Work Orders, Shop Floor MES & QC', subs: ['MPS', 'MRP', 'BOM & Routing', 'Work Orders', 'Shop Floor MES', 'Quality Control (QC)'] },
-      { key: 'sales-crm', num: 14, name: 'Sales & CRM', domain: 'Commercial & Trade', badge: 'EU / US Buyers', desc: 'Leads, Quotations, Contracts, Sales Orders, Billing & Commissions', subs: ['Leads', 'Quotations', 'Contracts', 'Sales Orders', 'Billing', 'Commissions'] },
+      { key: 'sales-crm', num: 14, name: 'Sales & CRM (Dual-Mode)', domain: 'Commercial & Trade', badge: 'POS + Wholesale', priority: true, desc: 'Retail POS (USB HID Barcode), Wholesale/Dealership Style Ratio Matrix, Credit Limits & Stock Transfer', subs: ['Retail POS (HID Barcode)', 'Wholesale & Dealership', 'Internal Stock Transfer (Challan)', 'Sales Orders', 'Billing & Commissions'] },
       { key: 'import-export-lc', num: 15, name: 'Import, Export & LC Management', domain: 'Commercial & Trade', badge: 'SWIFT MT700', desc: 'Master LC, BTB LC, Commercial Invoice, Packing List, B/L & Customs/C&F', subs: ['Master LC', 'BTB LC', 'Commercial Invoice', 'Packing List', 'Bill of Lading (B/L)', 'Customs / C&F'] },
       { key: 'corporate-governance', num: 16, name: 'Corporate Governance', domain: 'Finance & Governance', badge: 'RJSC Sync', desc: 'Share Register, Board Minutes, AGM/EGM, RJSC Filing & Dividends', subs: ['Share Register', 'Board Minutes', 'AGM / EGM', 'RJSC Filing', 'Dividends'] },
       { key: 'project-management', num: 17, name: 'Project Management', domain: 'Enterprise & Strategy', badge: 'PPM Active', desc: 'WBS, Gantt, Milestones, Timesheets, Project Costing & Portfolio PPM', subs: ['WBS', 'Gantt & Milestones', 'Timesheets', 'Project Costing', 'Portfolio PPM'] },
@@ -377,6 +377,44 @@
       glSelected: [],
       activeProdSection: 'SEWING',
       activeProdStyle: 'ALL',
+      dualSalesTab: 'RETAIL_POS',
+      posCart: [],
+      whChannel: 'DEALERSHIP',
+      whDealerId: 'dlr-1',
+      whStyleCode: 'HM-Polo-09',
+      whPackUnit: 'DOZEN',
+      whPackQty: 2,
+      whMatrixOverrides: {},
+      products: [
+        { id: 'prod-1', style_code: 'HM-Polo-09', name: 'Classic Pique Polo Shirt', mrp: 18.0, wholesale_price: 11.5, dealer_price: 9.8, pack_ratio: { S: 2, M: 4, L: 4, XL: 2 } },
+        { id: 'prod-2', style_code: 'ZR-Denim-03', name: 'Relaxed Tapered Selvedge Denim', mrp: 34.0, wholesale_price: 22.0, dealer_price: 19.25, pack_ratio: { S: 2, M: 4, L: 4, XL: 2 } },
+        { id: 'prod-3', style_code: 'Nordic Hoodie-v2', name: 'Heavy Brushed Fleece Hoodie v2', mrp: 29.0, wholesale_price: 18.5, dealer_price: 16.0, pack_ratio: { S: 2, M: 4, L: 4, XL: 2 } },
+      ],
+      productVariants: [
+        { id: 'var-1', product_id: 'prod-1', style_code: 'HM-Polo-09', sku: 'HMP09-NVY-S', barcode: '8942001001011', size: 'S', color: 'Navy', stock_by_location: { 'WH-BULK': 480, 'SR-RETAIL': 24 } },
+        { id: 'var-2', product_id: 'prod-1', style_code: 'HM-Polo-09', sku: 'HMP09-NVY-M', barcode: '8942001001028', size: 'M', color: 'Navy', stock_by_location: { 'WH-BULK': 720, 'SR-RETAIL': 36 } },
+        { id: 'var-3', product_id: 'prod-1', style_code: 'HM-Polo-09', sku: 'HMP09-NVY-L', barcode: '8942001001035', size: 'L', color: 'Navy', stock_by_location: { 'WH-BULK': 640, 'SR-RETAIL': 32 } },
+        { id: 'var-4', product_id: 'prod-1', style_code: 'HM-Polo-09', sku: 'HMP09-NVY-XL', barcode: '8942001001042', size: 'XL', color: 'Navy', stock_by_location: { 'WH-BULK': 360, 'SR-RETAIL': 18 } },
+        { id: 'var-5', product_id: 'prod-2', style_code: 'ZR-Denim-03', sku: 'ZRD03-IND-S', barcode: '8942002002018', size: 'S', color: 'Indigo', stock_by_location: { 'WH-BULK': 300, 'SR-RETAIL': 15 } },
+        { id: 'var-6', product_id: 'prod-2', style_code: 'ZR-Denim-03', sku: 'ZRD03-IND-M', barcode: '8942002002025', size: 'M', color: 'Indigo', stock_by_location: { 'WH-BULK': 520, 'SR-RETAIL': 28 } },
+        { id: 'var-7', product_id: 'prod-2', style_code: 'ZR-Denim-03', sku: 'ZRD03-IND-L', barcode: '8942002002032', size: 'L', color: 'Indigo', stock_by_location: { 'WH-BULK': 480, 'SR-RETAIL': 25 } },
+        { id: 'var-8', product_id: 'prod-2', style_code: 'ZR-Denim-03', sku: 'ZRD03-IND-XL', barcode: '8942002002049', size: 'XL', color: 'Indigo', stock_by_location: { 'WH-BULK': 240, 'SR-RETAIL': 12 } },
+        { id: 'var-9', product_id: 'prod-3', style_code: 'Nordic Hoodie-v2', sku: 'NHV2-CHR-S', barcode: '8942003003015', size: 'S', color: 'Charcoal', stock_by_location: { 'WH-BULK': 280, 'SR-RETAIL': 14 } },
+        { id: 'var-10', product_id: 'prod-3', style_code: 'Nordic Hoodie-v2', sku: 'NHV2-CHR-M', barcode: '8942003003022', size: 'M', color: 'Charcoal', stock_by_location: { 'WH-BULK': 440, 'SR-RETAIL': 22 } },
+        { id: 'var-11', product_id: 'prod-3', style_code: 'Nordic Hoodie-v2', sku: 'NHV2-CHR-L', barcode: '8942003003039', size: 'L', color: 'Charcoal', stock_by_location: { 'WH-BULK': 420, 'SR-RETAIL': 20 } },
+        { id: 'var-12', product_id: 'prod-3', style_code: 'Nordic Hoodie-v2', sku: 'NHV2-CHR-XL', barcode: '8942003003046', size: 'XL', color: 'Charcoal', stock_by_location: { 'WH-BULK': 220, 'SR-RETAIL': 10 } },
+      ],
+      dealers: [
+        { id: 'dlr-1', code: 'DLR-DHK-01', name: 'Dhaka Metro Apparel Distributors', tier: 'DEALER', credit_limit_usd: 25000, current_balance_usd: 8400 },
+        { id: 'dlr-2', code: 'DLR-CTG-02', name: 'Chattogram Port Trade House', tier: 'DEALER', credit_limit_usd: 15000, current_balance_usd: 12900 },
+        { id: 'dlr-3', code: 'WHL-SYL-03', name: 'Sylhet Grand Wholesale Mart', tier: 'WHOLESALE', credit_limit_usd: 40000, current_balance_usd: 5000 },
+      ],
+      stockTransfers: [
+        { challanNo: 'TRN-2026-0418', sku: 'HMP09-NVY-M', barcode: '8942001001028', from: 'WH-BULK', to: 'SR-RETAIL', qtyPcs: 24, date: '2026-04-18', remarks: 'Morning showroom replenishment' },
+      ],
+      wholesaleOrders: [],
+      printVariantId: 'var-1',
+      printLabelSize: '50x25',
       payroll: {
         gazette: '2023',
         basicOverride: 6700,
@@ -635,9 +673,12 @@
     }
 
     function openPrintStudioModal() {
+      const v = state.productVariants.find(x => x.id === state.printVariantId) || state.productVariants[0];
+      const p = state.products.find(x => x.id === v.product_id) || state.products[0];
+      const is38 = state.printLabelSize === '38x25';
       openModal(
-        'Print Studio — Multi-Format Hardware Profiles',
-        'Supports CR80 PVC ID (300 DPI), A4 Portrait, Legal Landscape, 80mm Thermal & 50x25mm Barcode',
+        'ID & Print Studio — Multi-Format Hardware Profiles',
+        'CR80 PVC ID (300 DPI), A4 Portrait, Legal Landscape, 80mm Thermal & 38×25mm / 50×25mm Variant Barcodes',
         `
           <div class="grid-2" style="margin-bottom:14px">
             <div class="glass-card" style="padding:14px">
@@ -660,20 +701,31 @@
               </div>
             </div>
             <div class="glass-card" style="padding:14px">
-              <div style="font-size:12px;font-weight:700;color:var(--blue)">50×25mm SKU Barcode &amp; 80mm Thermal</div>
-              <div style="font-size:11px;color:var(--muted);margin-bottom:10px">CSS @page calibrated profiles</div>
-              <ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:#334155">
-                <li><strong>PRT-CR80:</strong> 85.6 × 53.98 mm (300 DPI)</li>
-                <li><strong>PRT-A4:</strong> A4 Portrait (210 × 297 mm) — HR Forms &amp; GL</li>
-                <li><strong>PRT-LEGAL:</strong> Legal Landscape (355.6 × 215.9 mm)</li>
-                <li><strong>PRT-POS80:</strong> 80 mm Thermal Gate Pass Roll</li>
-                <li><strong>PRT-BAR5025:</strong> 50 × 25 mm SKU &amp; Carton Label</li>
-              </ul>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <div style="font-size:12px;font-weight:700;color:var(--blue)">Variant Barcode Label Generator</div>
+                <div style="display:flex;gap:4px">
+                  <button class="tab-btn ${is38?'active':''}" style="padding:3px 7px;font-size:10px" onclick="state.printLabelSize='38x25';openPrintStudioModal()">38×25mm</button>
+                  <button class="tab-btn ${!is38?'active':''}" style="padding:3px 7px;font-size:10px" onclick="state.printLabelSize='50x25';openPrintStudioModal()">50×25mm</button>
+                </div>
+              </div>
+              <select class="input" style="margin-bottom:10px;font-size:11px" onchange="state.printVariantId=this.value;openPrintStudioModal()">
+                ${state.productVariants.map(item => `<option value="${item.id}" ${item.id===v.id?'selected':''}>${item.sku} · ${item.style_code} (${item.size}/${item.color}) — ${item.barcode}</option>`).join('')}
+              </select>
+              <div style="margin:0 auto;max-width:${is38?'195px':'250px'};border:1px solid #94a3b8;border-radius:8px;padding:8px;background:#fff;text-align:center">
+                <div style="font-size:9px;font-weight:800;text-transform:uppercase">${escapeHtml(getCompany().name)}</div>
+                <div style="font-size:10px;font-weight:700;color:#334155">${escapeHtml(v.style_code)} · ${escapeHtml(v.size)}/${escapeHtml(v.color)}</div>
+                <div style="font-family:monospace;font-size:16px;letter-spacing:2px;margin:2px 0">|| ||| | |||| ||| | ||</div>
+                <div style="font-family:monospace;font-size:10px;font-weight:700">${escapeHtml(v.barcode)}</div>
+                <div style="display:flex;justify-content:space-between;border-top:1px solid #e2e8f0;margin-top:4px;padding-top:3px;font-size:9px;font-weight:700">
+                  <span>${escapeHtml(v.sku)}</span>
+                  <span style="color:var(--blue)">MRP ${fmtMoney(p.mrp)}</span>
+                </div>
+              </div>
             </div>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px">
             <button class="btn btn-secondary" onclick="closeModal()">Close</button>
-            <button class="btn btn-primary" onclick="window.print()">Print Active Profile</button>
+            <button class="btn btn-primary" onclick="window.print()">Print ${is38?'38×25mm':'50×25mm'} / Active Profile</button>
           </div>
         `
       );
@@ -1625,6 +1677,257 @@
       );
     };
 
+    window.posScanBarcode = (rawCode) => {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+      const v = state.productVariants.find(x => x.barcode === code || x.sku.toLowerCase() === code.toLowerCase());
+      if (!v) { showToast('Barcode ' + code + ' not found in product_variants.', 'error'); return; }
+      const p = state.products.find(x => x.id === v.product_id);
+      const ex = state.posCart.find(c => c.variantId === v.id);
+      const desired = (ex ? ex.qty : 0) + 1;
+      if (desired > v.stock_by_location['SR-RETAIL']) {
+        showToast('Insufficient SR-RETAIL stock for ' + v.sku + ' (Avail: ' + v.stock_by_location['SR-RETAIL'] + ' PCS).', 'error');
+        return;
+      }
+      if (ex) ex.qty += 1;
+      else state.posCart.push({ variantId: v.id, sku: v.sku, barcode: v.barcode, name: p.name, size: v.size, color: v.color, qty: 1, mrp: p.mrp });
+      showToast('Scanned ' + v.sku + ' (+1 PCS @ MRP ' + fmtMoney(p.mrp) + ')', 'success');
+      render();
+    };
+
+    window.posCheckout = () => {
+      if (!getRole().canWrite) { showToast('RBAC Blocked: Read-only role.', 'error'); return; }
+      if (!state.posCart.length) return;
+      for (const line of state.posCart) {
+        const v = state.productVariants.find(x => x.id === line.variantId);
+        if (v) v.stock_by_location['SR-RETAIL'] = Math.max(0, v.stock_by_location['SR-RETAIL'] - line.qty);
+      }
+      const totalPcs = state.posCart.reduce((s, c) => s + c.qty, 0);
+      const totalUsd = state.posCart.reduce((s, c) => s + c.qty * c.mrp, 0);
+      const receiptNo = 'POS-2026-' + Math.floor(10000 + Math.random() * 89999);
+      const itemsCopy = [...state.posCart];
+      state.posCart = [];
+      recordAudit('sales-crm', 'RETAIL_POS_SALE', receiptNo + ' — ' + totalPcs + ' PCS from SR-RETAIL');
+      render();
+      openModal(
+        '80mm Thermal POS Receipt — ' + receiptNo,
+        'Deducted ' + totalPcs + ' PCS from SR-RETAIL at MRP',
+        `
+          <div style="max-width:280px;margin:0 auto;border:1px dashed #94a3b8;border-radius:10px;padding:14px;font-family:monospace;font-size:11px;background:#fff">
+            <div style="text-align:center;font-weight:800;font-size:13px">${escapeHtml(getCompany().name)}</div>
+            <div style="text-align:center;color:#64748b;margin-bottom:8px">RETAIL SHOWROOM (SR-RETAIL)</div>
+            <div>Receipt: ${receiptNo}</div>
+            <hr style="border:none;border-top:1px dashed #cbd5e1;margin:8px 0"/>
+            ${itemsCopy.map(it => `<div style="margin-bottom:4px"><strong>${escapeHtml(it.sku)}</strong> (${it.size}/${it.color})<div style="display:flex;justify-content:space-between"><span>${it.qty} × ${fmtMoney(it.mrp)}</span><span>${fmtMoney(it.qty * it.mrp)}</span></div></div>`).join('')}
+            <hr style="border:none;border-top:1px dashed #cbd5e1;margin:8px 0"/>
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>TOTAL (${totalPcs} PCS)</span><span>${fmtMoney(totalUsd)}</span></div>
+            <div style="text-align:center;margin-top:8px;letter-spacing:2px">||| ${receiptNo} |||</div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+            <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            <button class="btn btn-primary" onclick="window.print()">Print 80mm Receipt</button>
+          </div>
+        `
+      );
+    };
+
+    window.confirmWholesaleOrder = () => {
+      if (!getRole().canWrite) { showToast('RBAC Blocked: Read-only role.', 'error'); return; }
+      const p = state.products.find(x => x.style_code === state.whStyleCode) || state.products[0];
+      const d = state.dealers.find(x => x.id === state.whDealerId) || state.dealers[0];
+      const mult = state.whPackUnit === 'CARTON' ? 2 : 1;
+      const unitPrice = state.whChannel === 'DEALERSHIP' ? p.dealer_price : p.wholesale_price;
+      const vars = state.productVariants.filter(v => v.product_id === p.id);
+      let totalPcs = 0;
+      for (const v of vars) {
+        const qty = state.whMatrixOverrides[v.id] !== undefined ? state.whMatrixOverrides[v.id] : (p.pack_ratio[v.size] || 0) * mult * state.whPackQty;
+        if (qty > v.stock_by_location['WH-BULK']) {
+          showToast('Order blocked: ' + v.sku + ' exceeds WH-BULK stock (' + v.stock_by_location['WH-BULK'] + ' PCS).', 'error');
+          return;
+        }
+        totalPcs += qty;
+      }
+      const totalUsd = Number((totalPcs * unitPrice).toFixed(2));
+      const remCredit = d.credit_limit_usd - d.current_balance_usd;
+      if (state.whChannel === 'DEALERSHIP' && totalUsd > remCredit) {
+        showToast('Credit Limit Exceeded for ' + d.name + ': Remaining ' + fmtMoney(remCredit) + ' < Order ' + fmtMoney(totalUsd), 'error');
+        return;
+      }
+      for (const v of vars) {
+        const qty = state.whMatrixOverrides[v.id] !== undefined ? state.whMatrixOverrides[v.id] : (p.pack_ratio[v.size] || 0) * mult * state.whPackQty;
+        v.stock_by_location['WH-BULK'] -= qty;
+      }
+      if (state.whChannel === 'DEALERSHIP') d.current_balance_usd = Number((d.current_balance_usd + totalUsd).toFixed(2));
+      const orderNo = (state.whChannel === 'DEALERSHIP' ? 'DLR' : 'WHL') + '-2026-' + Math.floor(1000 + Math.random() * 8999);
+      state.wholesaleOrders.unshift({ orderNo, channel: state.whChannel, dealer: d.name, style: p.style_code, totalPcs, totalUsd });
+      state.whMatrixOverrides = {};
+      recordAudit('sales-crm', 'BULK_ORDER_CONFIRMED', orderNo + ' — ' + totalPcs + ' PCS from WH-BULK');
+      showToast('Confirmed ' + orderNo + ' (' + totalPcs + ' PCS deducted from WH-BULK).', 'success');
+      render();
+    };
+
+    window.submitStockTransfer = () => {
+      if (!getRole().canWrite) { showToast('RBAC Blocked: Read-only role.', 'error'); return; }
+      const vId = document.getElementById('tr-var').value;
+      const fromLoc = document.getElementById('tr-from').value;
+      const toLoc = fromLoc === 'WH-BULK' ? 'SR-RETAIL' : 'WH-BULK';
+      const qty = Math.max(1, Number(document.getElementById('tr-qty').value) || 0);
+      const v = state.productVariants.find(x => x.id === vId);
+      if (!v) return;
+      if (qty > v.stock_by_location[fromLoc]) {
+        showToast('Insufficient stock at ' + fromLoc + ' (' + v.stock_by_location[fromLoc] + ' PCS available).', 'error');
+        return;
+      }
+      v.stock_by_location[fromLoc] -= qty;
+      v.stock_by_location[toLoc] += qty;
+      const challanNo = 'TRN-2026-' + Math.floor(1000 + Math.random() * 8999);
+      state.stockTransfers.unshift({ challanNo, sku: v.sku, barcode: v.barcode, from: fromLoc, to: toLoc, qtyPcs: qty, date: '2026-04-18', remarks: document.getElementById('tr-rem').value || 'Internal Transfer' });
+      recordAudit('inventory-warehouse', 'STOCK_TRANSFER_CHALLAN', challanNo + ': ' + qty + ' PCS ' + fromLoc + ' -> ' + toLoc);
+      showToast('Transfer Challan ' + challanNo + ' completed (' + qty + ' PCS).', 'success');
+      render();
+    };
+
+    function renderDualModeSalesWorkspace() {
+      const p = state.products.find(x => x.style_code === state.whStyleCode) || state.products[0];
+      const d = state.dealers.find(x => x.id === state.whDealerId) || state.dealers[0];
+      const mult = state.whPackUnit === 'CARTON' ? 2 : 1;
+      const unitPrice = state.whChannel === 'DEALERSHIP' ? p.dealer_price : p.wholesale_price;
+      const styleVars = state.productVariants.filter(v => v.product_id === p.id);
+      const matrix = styleVars.map(v => {
+        const qty = state.whMatrixOverrides[v.id] !== undefined ? state.whMatrixOverrides[v.id] : (p.pack_ratio[v.size] || 0) * mult * state.whPackQty;
+        return { v, qty, lineUsd: qty * unitPrice };
+      });
+      const bulkPcs = matrix.reduce((s, r) => s + r.qty, 0);
+      const bulkUsd = matrix.reduce((s, r) => s + r.lineUsd, 0);
+      const remCredit = d.credit_limit_usd - d.current_balance_usd;
+      const overCredit = state.whChannel === 'DEALERSHIP' && bulkUsd > remCredit;
+
+      return `
+        <div class="tabs">
+          <button class="tab-btn ${state.dualSalesTab==='RETAIL_POS'?'active':''}" onclick="state.dualSalesTab='RETAIL_POS';render()">Retail POS (HID Barcode · SR-RETAIL)</button>
+          <button class="tab-btn ${state.dualSalesTab==='WHOLESALE'?'active':''}" onclick="state.dualSalesTab='WHOLESALE';render()">Wholesale &amp; Dealership (Style Ratio · WH-BULK)</button>
+          <button class="tab-btn ${state.dualSalesTab==='TRANSFER'?'active':''}" onclick="state.dualSalesTab='TRANSFER';render()">Internal Stock Transfer (WH-BULK ↔ SR-RETAIL)</button>
+        </div>
+
+        ${state.dualSalesTab === 'RETAIL_POS' ? `
+          <div class="grid-2">
+            <div class="glass-card">
+              <div class="window-header"><div style="font-size:14px;font-weight:700">Retail POS — USB HID Barcode Scanner (SR-RETAIL @ MRP)</div></div>
+              <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;gap:8px">
+                  <input id="pos-scan-input" class="input" placeholder="Scan USB HID barcode (e.g., 8942001001028)..." onkeydown="if(event.key==='Enter'){posScanBarcode(this.value);this.value=''}" />
+                  <button class="btn btn-primary btn-sm" onclick="const el=document.getElementById('pos-scan-input');posScanBarcode(el.value);el.value=''">Add 1 PCS</button>
+                </div>
+                <div class="grid-2">
+                  ${state.productVariants.slice(0, 8).map(v => {
+                    const pr = state.products.find(x => x.id === v.product_id);
+                    return `
+                      <button class="btn btn-secondary" style="justify-content:space-between;text-align:left;padding:8px 10px" onclick="posScanBarcode('${v.barcode}')">
+                        <div><div style="font-size:12px;font-weight:700">${escapeHtml(v.sku)} (${v.size}/${v.color})</div><div style="font-family:monospace;font-size:10px;color:var(--muted)">${v.barcode}</div></div>
+                        <div style="text-align:right"><div style="color:var(--blue);font-size:12px">${fmtMoney(pr.mrp)}</div><div style="font-size:10px;color:var(--green)">SR: ${v.stock_by_location['SR-RETAIL']} PCS</div></div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="glass-card">
+              <div class="window-header"><div style="font-size:14px;font-weight:700">POS Cart &amp; 80mm Thermal Checkout</div><span class="badge badge-blue">${state.posCart.reduce((s,c)=>s+c.qty,0)} PCS</span></div>
+              <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+                ${state.posCart.length ? state.posCart.map(c => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);font-size:12px">
+                    <div><strong>${escapeHtml(c.sku)}</strong> (${c.size}/${c.color}) · ${c.qty} PCS × ${fmtMoney(c.mrp)}</div>
+                    <strong>${fmtMoney(c.qty * c.mrp)}</strong>
+                  </div>
+                `).join('') : '<div style="text-align:center;padding:24px;color:var(--muted);font-size:12px">Scan or tap any showroom barcode to add 1 PCS at MRP.</div>'}
+                <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;font-size:14px;font-weight:800">
+                  <span>Total MRP Payable</span>
+                  <span style="color:var(--blue)">${fmtMoney(state.posCart.reduce((s,c)=>s+c.qty*c.mrp,0))}</span>
+                </div>
+                <button class="btn btn-primary" ${state.posCart.length?'':'disabled'} onclick="posCheckout()">Checkout &amp; Print 80mm Receipt</button>
+              </div>
+            </div>
+          </div>
+        ` : state.dualSalesTab === 'WHOLESALE' ? `
+          <div class="glass-card">
+            <div class="window-header"><div style="font-size:14px;font-weight:700">Wholesale &amp; Dealership Order — Parent Style Code &amp; Editable Size/Color Matrix (WH-BULK)</div></div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+              <div class="grid-2">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <select class="input" style="flex:1" onchange="state.whChannel=this.value;render()">
+                    <option value="DEALERSHIP" ${state.whChannel==='DEALERSHIP'?'selected':''}>Dealership (Dealer Price + Credit Limit)</option>
+                    <option value="WHOLESALE" ${state.whChannel==='WHOLESALE'?'selected':''}>Wholesale (Wholesale Price)</option>
+                  </select>
+                  <select class="input" style="flex:1" onchange="state.whDealerId=this.value;render()">
+                    ${state.dealers.map(dl => `<option value="${dl.id}" ${dl.id===d.id?'selected':''}>${escapeHtml(dl.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <select class="input" style="flex:1" onchange="state.whStyleCode=this.value;state.whMatrixOverrides={};render()">
+                    ${state.products.map(pr => `<option value="${pr.style_code}" ${pr.style_code===p.style_code?'selected':''}>${pr.style_code} — ${pr.name}</option>`).join('')}
+                  </select>
+                  <select class="input" style="width:140px" onchange="state.whPackUnit=this.value;state.whMatrixOverrides={};render()">
+                    <option value="DOZEN" ${state.whPackUnit==='DOZEN'?'selected':''}>Dozen (12 PCS)</option>
+                    <option value="CARTON" ${state.whPackUnit==='CARTON'?'selected':''}>Carton (24 PCS)</option>
+                  </select>
+                  <input type="number" min="0" class="input" style="width:80px" value="${state.whPackQty}" onchange="state.whPackQty=Number(this.value)||0;state.whMatrixOverrides={};render()" />
+                </div>
+              </div>
+              <div class="badge ${overCredit?'badge-red':'badge-green'}" style="padding:8px 12px;justify-content:space-between;width:100%">
+                <span>${escapeHtml(d.name)} · Credit Limit: ${fmtMoney(d.credit_limit_usd)} · Exposure: ${fmtMoney(d.current_balance_usd)} · Remaining: ${fmtMoney(remCredit)}</span>
+                <span>Tier Price: ${fmtMoney(unitPrice)}/PCS</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Child SKU &amp; Barcode</th><th>Size / Color</th><th class="num">WH-BULK Avail</th><th style="text-align:center">Order Qty (PCS)</th><th class="num">Line Total</th></tr></thead>
+                  <tbody>
+                    ${matrix.map(r => `
+                      <tr>
+                        <td><strong>${escapeHtml(r.v.sku)}</strong><div style="font-family:monospace;font-size:10px;color:var(--muted)">${r.v.barcode}</div></td>
+                        <td>${r.v.size} · ${r.v.color}</td>
+                        <td class="num" style="color:${r.qty>r.v.stock_by_location['WH-BULK']?'var(--red)':'var(--green)'};font-weight:700">${r.v.stock_by_location['WH-BULK']} PCS</td>
+                        <td style="text-align:center"><input type="number" min="0" class="hour-input" value="${r.qty}" onchange="state.whMatrixOverrides['${r.v.id}']=Math.max(0,Number(this.value)||0);render()" /></td>
+                        <td class="num"><strong>${fmtMoney(r.lineUsd)}</strong></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                  <tfoot><tr><td colspan="3">Expanded Bulk Order Total</td><td style="text-align:center">${bulkPcs} PCS</td><td class="num" style="color:var(--blue)">${fmtMoney(bulkUsd)}</td></tr></tfoot>
+                </table>
+              </div>
+              <div style="display:flex;justify-content:flex-end">
+                <button class="btn btn-primary" ${overCredit||bulkPcs<=0?'disabled':''} onclick="confirmWholesaleOrder()">Confirm Order &amp; Deduct WH-BULK</button>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="glass-card">
+            <div class="window-header"><div style="font-size:14px;font-weight:700">Internal Stock Transfer Challan (WH-BULK ↔ SR-RETAIL · Base UoM: PCS)</div></div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+              <div class="grid-2">
+                <select id="tr-var" class="input">
+                  ${state.productVariants.map(v => `<option value="${v.id}">${v.sku} (${v.size}/${v.color}) — WH-BULK: ${v.stock_by_location['WH-BULK']} | SR-RETAIL: ${v.stock_by_location['SR-RETAIL']}</option>`).join('')}
+                </select>
+                <div style="display:flex;gap:8px">
+                  <select id="tr-from" class="input"><option value="WH-BULK">WH-BULK → SR-RETAIL</option><option value="SR-RETAIL">SR-RETAIL → WH-BULK</option></select>
+                  <input id="tr-qty" type="number" min="1" value="12" class="input" style="width:90px" />
+                  <input id="tr-rem" class="input" placeholder="Remarks" value="Showroom refill" />
+                  <button class="btn btn-primary btn-sm" onclick="submitStockTransfer()">Transfer</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Challan No</th><th>SKU</th><th>Direction</th><th class="num">Qty (PCS)</th><th>Remarks</th></tr></thead>
+                  <tbody>
+                    ${state.stockTransfers.map(t => `<tr><td><strong>${escapeHtml(t.challanNo)}</strong></td><td>${escapeHtml(t.sku)}</td><td><span class="badge badge-blue">${t.from} → ${t.to}</span></td><td class="num"><strong>${t.qtyPcs} PCS</strong></td><td>${escapeHtml(t.remarks)}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `}
+      `;
+    }
+
     // =========================================================================
     // MAIN RENDER
     // =========================================================================
@@ -1732,6 +2035,7 @@
         if (mod.key === 'financial-management') bodyHtml = renderGlWorkspace();
         else if (mod.key === 'human-capital-hrm') bodyHtml = renderHrmWorkspace();
         else if (mod.key === 'live-production-board') bodyHtml = renderProductionWorkspace();
+        else if (mod.key === 'sales-crm') bodyHtml = renderDualModeSalesWorkspace();
         else if (mod.key === 'it-system-admin') bodyHtml = renderSystemWorkspace();
         else bodyHtml = renderGenericStudioWorkspace(mod);
       }

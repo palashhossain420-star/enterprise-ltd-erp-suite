@@ -258,6 +258,7 @@ CREATE TABLE printer_profiles (
                             'A4_PORTRAIT',
                             'LEGAL_LANDSCAPE',
                             'THERMAL_80MM',
+                            'BARCODE_38X25MM',
                             'BARCODE_50X25MM'
                         )),
     width_mm            NUMERIC(8, 2) NOT NULL,
@@ -907,5 +908,81 @@ FROM production_hourly_logs p
 JOIN production_sections ps ON ps.section_code = p.section_code
 JOIN companies c ON c.id = p.company_id
 GROUP BY p.production_date, c.code, ps.section_code, ps.section_name, ps.uom;
+
+-- =============================================================================
+-- 12. DUAL-MODE SELLING (PARENT-CHILD PRODUCTS, WH-BULK/SR-RETAIL, DEALERS)
+-- =============================================================================
+
+CREATE TABLE products (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id          UUID NOT NULL REFERENCES companies(id),
+    style_code          VARCHAR(64) NOT NULL UNIQUE,
+    name                VARCHAR(160) NOT NULL,
+    category            VARCHAR(80) NOT NULL DEFAULT 'Apparel',
+    base_uom            VARCHAR(12) NOT NULL DEFAULT 'PCS',
+    mrp                 NUMERIC(12, 2) NOT NULL CHECK (mrp >= 0),
+    wholesale_price     NUMERIC(12, 2) NOT NULL CHECK (wholesale_price >= 0),
+    dealer_price        NUMERIC(12, 2) NOT NULL CHECK (dealer_price >= 0),
+    pack_ratio          JSONB NOT NULL DEFAULT '{"S":2,"M":4,"L":4,"XL":2}'::jsonb,
+    is_active           BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE product_variants (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id          UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    sku                 VARCHAR(64) NOT NULL UNIQUE,
+    barcode             VARCHAR(64) NOT NULL UNIQUE,
+    size                VARCHAR(16) NOT NULL,
+    color               VARCHAR(48) NOT NULL,
+    stock_by_location   JSONB NOT NULL DEFAULT '{"WH-BULK":0,"SR-RETAIL":0}'::jsonb,
+    updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (product_id, size, color)
+);
+
+CREATE INDEX idx_product_variants_barcode ON product_variants (barcode);
+
+CREATE TABLE dealers (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id          UUID NOT NULL REFERENCES companies(id),
+    dealer_code         VARCHAR(40) NOT NULL UNIQUE,
+    dealer_name         VARCHAR(160) NOT NULL,
+    tier                VARCHAR(24) NOT NULL DEFAULT 'DEALER' CHECK (tier IN ('WHOLESALE', 'DEALER')),
+    credit_limit_usd    NUMERIC(18, 2) NOT NULL DEFAULT 0 CHECK (credit_limit_usd >= 0),
+    current_balance_usd NUMERIC(18, 2) NOT NULL DEFAULT 0 CHECK (current_balance_usd >= 0),
+    is_active           BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE stock_transfers (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id          UUID NOT NULL REFERENCES companies(id),
+    challan_no          VARCHAR(48) NOT NULL UNIQUE,
+    variant_id          UUID NOT NULL REFERENCES product_variants(id),
+    from_location       VARCHAR(24) NOT NULL CHECK (from_location IN ('WH-BULK', 'SR-RETAIL')),
+    to_location         VARCHAR(24) NOT NULL CHECK (to_location IN ('WH-BULK', 'SR-RETAIL')),
+    qty_pcs             INTEGER NOT NULL CHECK (qty_pcs > 0),
+    remarks             TEXT,
+    transferred_by      UUID REFERENCES users(id),
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CHECK (from_location <> to_location)
+);
+
+CREATE TABLE dual_sales_orders (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id          UUID NOT NULL REFERENCES companies(id),
+    order_no            VARCHAR(48) NOT NULL UNIQUE,
+    sales_channel       VARCHAR(24) NOT NULL CHECK (sales_channel IN ('RETAIL_POS', 'WHOLESALE', 'DEALERSHIP')),
+    source_location     VARCHAR(24) NOT NULL CHECK (source_location IN ('SR-RETAIL', 'WH-BULK')),
+    dealer_id           UUID REFERENCES dealers(id),
+    customer_name       VARCHAR(160) NOT NULL,
+    total_pcs           INTEGER NOT NULL CHECK (total_pcs > 0),
+    total_amount_usd    NUMERIC(18, 2) NOT NULL CHECK (total_amount_usd >= 0),
+    line_items          JSONB NOT NULL DEFAULT '[]'::jsonb,
+    status              approval_status NOT NULL DEFAULT 'POSTED',
+    created_by          UUID REFERENCES users(id),
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 COMMIT;
