@@ -56,7 +56,7 @@ import { SecurityGatePassStudio } from './modules/07-security-gate-pass/Security
 import { MaintenanceEtpStudio } from './modules/09-maintenance-utility-etp/MaintenanceEtpStudio';
 import { ProcurementStudio } from './modules/11-supply-chain-procurement/ProcurementStudio';
 import { InventoryWmsStudio } from './modules/12-inventory-warehouse/InventoryWmsStudio';
-import { DualModeSalesStudio } from './modules/14-sales-crm/DualModeSalesStudio';
+import { UnifiedPosStudio } from './modules/14-sales-crm/UnifiedPosStudio';
 import { ImportExportLcStudio } from './modules/15-import-export-lc/ImportExportLcStudio';
 import { SystemAdminStudio } from './modules/20-it-system-admin/SystemAdminStudio';
 import { HeavyIndustryPlantsStudio } from './modules/30-heavy-industry-plants/HeavyIndustryPlantsStudio';
@@ -396,7 +396,7 @@ const ErpShell: React.FC = () => {
             ) : selectedModule.key === 'inventory-warehouse' ? (
               <InventoryWmsStudio />
             ) : selectedModule.key === 'sales-crm' ? (
-              <DualModeSalesStudio />
+              <UnifiedPosStudio />
             ) : selectedModule.key === 'import-export-lc' ? (
               <ImportExportLcStudio />
             ) : selectedModule.key === 'it-system-admin' ? (

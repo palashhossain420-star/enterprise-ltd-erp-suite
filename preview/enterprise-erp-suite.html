@@ -1802,17 +1802,93 @@
       const remCredit = d.credit_limit_usd - d.current_balance_usd;
       const overCredit = state.whChannel === 'DEALERSHIP' && bulkUsd > remCredit;
 
+      if (!state.posInvoices) {
+        state.posInvoices = [
+          {
+            invoiceNo: 'EL-POS-2026-11402',
+            mushak63No: 'M63-DHK-2026-088412',
+            mode: 'WHOLESALE',
+            date: '2026-12-25 14:22',
+            branch: 'Dhaka Gulshan Flagship & Central Hub',
+            cashier: 'Tanvir Ahmed (POS-04)',
+            status: 'POSTED',
+            approval: 'APPROVED',
+            customerName: 'Bengal Apparel Distributors Ltd.',
+            bin13: '0019283746501',
+            creditLimit: 50000,
+            remainingCredit: 31550,
+            totalQty: 36,
+            gross: 554.40,
+            discount: 24.40,
+            vat: 39.75,
+            netPayable: 569.75,
+            payments: { cash: 120.00, card: 180.00, cardTxId: 'VISA-AUTH-994821', mfs: 119.75, mfsProvider: 'bKash', mfsTrxId: 'BKH9K28L41M', credit: 150.00 },
+            lines: [
+              { code: 'FF-POLO-009-NAV-M', desc: 'Signature Pique Knit Polo (220 GSM)', variant: 'Navy / M', sold: 12, ret: 2, exch: 0, price: 10.80, disc: 4.80, net: 124.80, status: 'PARTIAL_RETURN' },
+              { code: 'FF-POLO-009-NAV-L', desc: 'Signature Pique Knit Polo (220 GSM)', variant: 'Navy / L', sold: 12, ret: 0, exch: 1, price: 10.80, disc: 4.80, net: 124.80, status: 'EXCHANGED' },
+              { code: 'ZR-DENIM-03-IND-L', desc: 'Selvedge Tapered Denim Trouser', variant: 'Indigo / L', sold: 12, ret: 0, exch: 0, price: 24.60, disc: 14.80, net: 280.40, status: 'SOLD' }
+            ],
+            adjustments: [
+              { noteNo: 'M67-2026-0411', type: 'MUSHAK 6.7 CREDIT NOTE', qty: 2, amount: 20.80, voucherRef: 'JV-ADJ-2026-411', approver: 'Mahmudul Hasan (Plant Head)', reason: 'Minor stitching snag found during dealer QC unpacking' },
+              { noteNo: 'EX-2026-0198', type: 'EXCHANGE VOUCHER', qty: 1, amount: 10.40, voucherRef: 'EX-CH-2026-198', approver: 'Mahmudul Hasan (Plant Head)', reason: 'Size swap requested by dealer showroom (L -> XL)' }
+            ],
+            glVoucher: 'JV-POS-2026-11402',
+            glDebit: 569.75,
+            glCredit: 569.75
+          },
+          {
+            invoiceNo: 'EL-POS-2026-11401',
+            mushak63No: 'M63-DHK-2026-088411',
+            mode: 'RETAIL',
+            date: '2026-12-25 13:10',
+            branch: 'Dhaka Gulshan Flagship',
+            cashier: 'Tanvir Ahmed (POS-04)',
+            status: 'POSTED',
+            approval: 'APPROVED',
+            customerName: 'Walk-In Retail Customer',
+            bin13: '0000000000000',
+            creditLimit: 0,
+            remainingCredit: 0,
+            totalQty: 3,
+            gross: 96.50,
+            discount: 0,
+            vat: 6.73,
+            netPayable: 96.50,
+            payments: { cash: 50.00, card: 0, cardTxId: '', mfs: 46.50, mfsProvider: 'Nagad', mfsTrxId: 'NGD771029384', credit: 0 },
+            lines: [
+              { code: 'FF-POLO-009-NAV-L', desc: 'Signature Pique Knit Polo (220 GSM)', variant: 'Navy / L', sold: 1, ret: 0, exch: 0, price: 18.50, disc: 0, net: 18.50, status: 'SOLD' },
+              { code: 'ZR-DENIM-03-IND-M', desc: 'Selvedge Tapered Denim Trouser', variant: 'Indigo / M', sold: 1, ret: 0, exch: 0, price: 36.00, disc: 0, net: 36.00, status: 'SOLD' },
+              { code: 'NORDIC-HD-02-HEA-L', desc: 'Brushed Fleece Export Hoodie', variant: 'Heather Grey / L', sold: 1, ret: 0, exch: 0, price: 42.00, disc: 0, net: 42.00, status: 'SOLD' }
+            ],
+            adjustments: [],
+            glVoucher: 'JV-POS-2026-11401',
+            glDebit: 96.50,
+            glCredit: 96.50
+          }
+        ];
+      }
+
+      const zNet = state.posInvoices.reduce((s, x) => s + x.netPayable, 0);
+      const zVat = state.posInvoices.reduce((s, x) => s + x.vat, 0);
+      const zCash = state.posInvoices.reduce((s, x) => s + x.payments.cash, 0);
+      const zCard = state.posInvoices.reduce((s, x) => s + x.payments.card, 0);
+      const zMfs = state.posInvoices.reduce((s, x) => s + x.payments.mfs, 0);
+      const zCred = state.posInvoices.reduce((s, x) => s + x.payments.credit, 0);
+
       return `
         <div class="tabs">
-          <button class="tab-btn ${state.dualSalesTab==='RETAIL_POS'?'active':''}" onclick="state.dualSalesTab='RETAIL_POS';render()">Retail POS (HID Barcode · SR-RETAIL)</button>
-          <button class="tab-btn ${state.dualSalesTab==='WHOLESALE'?'active':''}" onclick="state.dualSalesTab='WHOLESALE';render()">Wholesale &amp; Dealership (Style Ratio · WH-BULK)</button>
-          <button class="tab-btn ${state.dualSalesTab==='TRANSFER'?'active':''}" onclick="state.dualSalesTab='TRANSFER';render()">Internal Stock Transfer (WH-BULK ↔ SR-RETAIL)</button>
+          <button class="tab-btn ${state.dualSalesTab==='RETAIL_POS'?'active':''}" onclick="state.dualSalesTab='RETAIL_POS';render()">POS Terminal (Retail HID)</button>
+          <button class="tab-btn ${state.dualSalesTab==='WHOLESALE'?'active':''}" onclick="state.dualSalesTab='WHOLESALE';render()">Wholesale / Dealership Matrix</button>
+          <button class="tab-btn ${state.dualSalesTab==='SALES_HISTORY'?'active':''}" onclick="state.dualSalesTab='SALES_HISTORY';render()">Sales History &amp; Mushak 6.3</button>
+          <button class="tab-btn ${state.dualSalesTab==='TRANSFER'?'active':''}" onclick="state.dualSalesTab='TRANSFER';render()">Stock Ledger &amp; Transfer</button>
+          <button class="tab-btn ${state.dualSalesTab==='CUSTOMER_AR'?'active':''}" onclick="state.dualSalesTab='CUSTOMER_AR';render()">Customer AR Ledger</button>
+          <button class="tab-btn ${state.dualSalesTab==='SHIFT_Z'?'active':''}" onclick="state.dualSalesTab='SHIFT_Z';render()">Shift Z-Report</button>
         </div>
 
         ${state.dualSalesTab === 'RETAIL_POS' ? `
           <div class="grid-2">
             <div class="glass-card">
-              <div class="window-header"><div style="font-size:14px;font-weight:700">Retail POS — USB HID Barcode Scanner (SR-RETAIL @ MRP)</div></div>
+              <div class="window-header"><div style="font-size:14px;font-weight:700">Retail POS — USB HID Barcode Scanner (SR-RETAIL @ MRP · VAT Back-Calc)</div></div>
               <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
                 <div style="display:flex;gap:8px">
                   <input id="pos-scan-input" class="input" placeholder="Scan USB HID barcode (e.g., 8942001001028)..." onkeydown="if(event.key==='Enter'){posScanBarcode(this.value);this.value=''}" />
@@ -1845,6 +1921,15 @@
                   <span style="color:var(--blue)">${fmtMoney(state.posCart.reduce((s,c)=>s+c.qty*c.mrp,0))}</span>
                 </div>
                 <button class="btn btn-primary" ${state.posCart.length?'':'disabled'} onclick="posCheckout()">Checkout &amp; Print 80mm Receipt</button>
+                <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px">
+                  <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px">RECENT POSTED INVOICES (CLICK FOR SALE DETAILS &amp; AUDIT MODAL)</div>
+                  ${state.posInvoices.map(inv => `
+                    <div onclick="openSaleAuditModal('${inv.invoiceNo}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:10px;border:1px solid var(--border);margin-bottom:6px;background:#fff;font-size:12px">
+                      <div><strong style="color:var(--blue);font-family:monospace">#${inv.invoiceNo}</strong> · ${escapeHtml(inv.customerName)}</div>
+                      <div><strong>${fmtMoney(inv.netPayable)}</strong> <span class="badge badge-green">${inv.status}</span></div>
+                    </div>
+                  `).join('')}
+                </div>
               </div>
             </div>
           </div>
@@ -1899,6 +1984,59 @@
               </div>
             </div>
           </div>
+        ` : state.dualSalesTab === 'SALES_HISTORY' ? `
+          <div class="glass-card">
+            <div class="window-header"><div style="font-size:14px;font-weight:700">Sales History &amp; Immutable NBR Mushak 6.3 Register</div><span class="badge badge-green">Click any row for Sale Details &amp; Audit Modal</span></div>
+            <div class="table-wrap" style="padding:14px">
+              <table>
+                <thead><tr><th>Invoice #</th><th>Mushak 6.3</th><th>Date</th><th>Customer &amp; 13-Digit BIN</th><th class="num">Qty (PCS)</th><th class="num">VAT</th><th class="num">Net Payable</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${state.posInvoices.map(inv => `
+                    <tr style="cursor:pointer" onclick="openSaleAuditModal('${inv.invoiceNo}')">
+                      <td><strong style="color:var(--blue);font-family:monospace">#${inv.invoiceNo}</strong></td>
+                      <td style="font-family:monospace">${inv.mushak63No}</td>
+                      <td>${inv.date}</td>
+                      <td><strong>${escapeHtml(inv.customerName)}</strong><div style="font-family:monospace;font-size:10px;color:var(--muted)">BIN: ${inv.bin13}</div></td>
+                      <td class="num"><strong>${inv.totalQty}</strong></td>
+                      <td class="num">${fmtMoney(inv.vat)}</td>
+                      <td class="num"><strong>${fmtMoney(inv.netPayable)}</strong></td>
+                      <td><span class="badge badge-green">${inv.status} [${inv.approval}]</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : state.dualSalesTab === 'CUSTOMER_AR' ? `
+          <div class="glass-card">
+            <div class="window-header"><div style="font-size:14px;font-weight:700">Customer &amp; Dealer Accounts Receivable (AR) Ledger</div></div>
+            <div class="table-wrap" style="padding:14px">
+              <table>
+                <thead><tr><th>Code</th><th>Dealer / Customer Name</th><th class="num">Credit Limit</th><th class="num">Outstanding AR</th><th class="num">Available Credit</th></tr></thead>
+                <tbody>
+                  ${state.dealers.map(dl => `
+                    <tr>
+                      <td><strong style="color:var(--blue);font-family:monospace">${dl.code}</strong></td>
+                      <td><strong>${escapeHtml(dl.name)}</strong></td>
+                      <td class="num">${fmtMoney(dl.credit_limit_usd)}</td>
+                      <td class="num" style="color:#b45309"><strong>${fmtMoney(dl.current_balance_usd)}</strong></td>
+                      <td class="num" style="color:var(--green)"><strong>${fmtMoney(dl.credit_limit_usd - dl.current_balance_usd)}</strong></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : state.dualSalesTab === 'SHIFT_Z' ? `
+          <div class="glass-card">
+            <div class="window-header"><div style="font-size:14px;font-weight:700">Shift Z-Report &amp; Cash Drawer Reconciliation (SHF-2026-1225-A)</div><button class="btn btn-primary btn-sm" onclick="showToast('Printing Shift Z-Report on 80mm Thermal Roll','success');window.print()">Print Z-Report</button></div>
+            <div style="padding:16px" class="kpi-grid">
+              <div class="glass-card kpi-card"><div class="kpi-label">Net Shift Sales</div><div class="kpi-val" style="color:var(--blue)">${fmtMoney(zNet)}</div><div class="kpi-sub">${state.posInvoices.length} Posted Invoices</div></div>
+              <div class="glass-card kpi-card"><div class="kpi-label">Mushak 6.3 VAT</div><div class="kpi-val">${fmtMoney(zVat)}</div><div class="kpi-sub">NBR Output VAT</div></div>
+              <div class="glass-card kpi-card"><div class="kpi-label">Cash + Card + MFS</div><div class="kpi-val">${fmtMoney(zCash + zCard + zMfs)}</div><div class="kpi-sub">On-Account AR: ${fmtMoney(zCred)}</div></div>
+              <div class="glass-card kpi-card"><div class="kpi-label">Expected Drawer Cash</div><div class="kpi-val" style="color:var(--green)">${fmtMoney(250 + zCash)}</div><div class="kpi-sub">Incl. $250.00 Opening Float</div></div>
+            </div>
+          </div>
         ` : `
           <div class="glass-card">
             <div class="window-header"><div style="font-size:14px;font-weight:700">Internal Stock Transfer Challan (WH-BULK ↔ SR-RETAIL · Base UoM: PCS)</div></div>
@@ -1927,6 +2065,89 @@
         `}
       `;
     }
+
+    window.openSaleAuditModal = function(invoiceNo) {
+      const inv = (state.posInvoices || []).find(x => x.invoiceNo === invoiceNo);
+      if (!inv) return;
+      const totalCollected = inv.payments.cash + inv.payments.card + inv.payments.mfs + inv.payments.credit;
+      openModal(
+        'Invoice #' + inv.invoiceNo + ' · ' + inv.status + ' [' + inv.approval + ']',
+        inv.date + ' · ' + inv.customerName + ' (BIN: ' + inv.bin13 + ') · ' + inv.branch + ' · Cashier: ' + inv.cashier,
+        `
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+              <div class="glass-card kpi-card"><div class="kpi-label">Total Qty (PCS)</div><div class="kpi-val" style="font-size:17px">${inv.totalQty} PCS</div></div>
+              <div class="glass-card kpi-card"><div class="kpi-label">Gross Amount</div><div class="kpi-val" style="font-size:17px">${fmtMoney(inv.gross)}</div></div>
+              <div class="glass-card kpi-card"><div class="kpi-label">Total Discount</div><div class="kpi-val" style="font-size:17px;color:#b45309">-${fmtMoney(inv.discount)}</div></div>
+              <div class="glass-card kpi-card"><div class="kpi-label">VAT (Mushak 6.3)</div><div class="kpi-val" style="font-size:17px;color:#4f46e5">${fmtMoney(inv.vat)}</div></div>
+              <div class="glass-card kpi-card"><div class="kpi-label">Net Payable</div><div class="kpi-val" style="font-size:17px;color:var(--blue)">${fmtMoney(inv.netPayable)}</div></div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Item Code &amp; Description</th><th>Variant</th><th class="num">Sold</th><th class="num">Return</th><th class="num">Exch</th><th class="num">Unit Price</th><th class="num">Discount</th><th class="num">Net Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${inv.lines.map(l => `
+                    <tr>
+                      <td><strong style="font-family:monospace">${escapeHtml(l.code)}</strong><div style="font-size:11px;color:var(--muted)">${escapeHtml(l.desc)}</div></td>
+                      <td>${escapeHtml(l.variant)}</td>
+                      <td class="num"><strong>${l.sold}</strong></td>
+                      <td class="num" style="color:#be123c">${l.ret}</td>
+                      <td class="num" style="color:#b45309">${l.exch}</td>
+                      <td class="num">${fmtMoney(l.price)}</td>
+                      <td class="num">${fmtMoney(l.disc)}</td>
+                      <td class="num"><strong>${fmtMoney(l.net)}</strong></td>
+                      <td><span class="badge ${l.status==='SOLD'?'badge-green':'badge-amber'}">${l.status}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-2">
+              <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:#f8fafc;font-size:12px;display:flex;flex-direction:column;gap:6px">
+                <div style="font-weight:800;text-transform:uppercase;font-size:11px;color:var(--muted)">Split Payment Settlement Breakdown</div>
+                <div style="display:flex;justify-content:space-between"><span>Cash Paid</span><strong>${fmtMoney(inv.payments.cash)}</strong></div>
+                <div style="display:flex;justify-content:space-between"><span>Bank / Card ${inv.payments.cardTxId ? '('+inv.payments.cardTxId+')' : ''}</span><strong>${fmtMoney(inv.payments.card)}</strong></div>
+                <div style="display:flex;justify-content:space-between"><span>MFS (${inv.payments.mfsProvider}) ${inv.payments.mfsTrxId ? '('+inv.payments.mfsTrxId+')' : ''}</span><strong>${fmtMoney(inv.payments.mfs)}</strong></div>
+                <div style="display:flex;justify-content:space-between;color:#b45309"><span>On-Account Credit / Due (Rem Limit: ${fmtMoney(inv.remainingCredit)})</span><strong>${fmtMoney(inv.payments.credit)}</strong></div>
+                <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;color:var(--blue);font-weight:800"><span>Total Collected + Credit</span><span>${fmtMoney(totalCollected)}</span></div>
+              </div>
+
+              <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:#f8fafc;font-size:12px;display:flex;flex-direction:column;gap:6px">
+                <div style="font-weight:800;text-transform:uppercase;font-size:11px;color:var(--muted)">Returns, Exchange &amp; Credit Notes (Mushak 6.7)</div>
+                ${inv.adjustments.length ? inv.adjustments.map(a => `
+                  <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px">
+                    <div style="display:flex;justify-content:space-between"><strong>${a.noteNo} (${a.type})</strong><strong style="color:#be123c">${fmtMoney(a.amount)} (${a.qty} PCS)</strong></div>
+                    <div style="font-size:11px;color:var(--muted)">Ref: ${a.voucherRef} · Approver: ${escapeHtml(a.approver)}</div>
+                  </div>
+                `).join('') : '<div style="color:var(--muted);padding:12px 0">No Mushak 6.7 credit notes issued. Original Mushak 6.3 untouched.</div>'}
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px;font-weight:700;color:#065f46">
+              <span>CORE-10 Balanced Ledger Posting (${inv.glVoucher})</span>
+              <span style="font-family:monospace">Debit: ${fmtMoney(inv.glDebit)} = Credit: ${fmtMoney(inv.glCredit)} (Diff: ${fmtMoney(0)})</span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid var(--border);padding-top:10px">
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Order Timeline verified for ${inv.invoiceNo}','info')">Order Timeline</button>
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Immutable Audit Log verified for ${inv.invoiceNo}','info')">Audit Log</button>
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Mushak 6.3 Register: ${inv.mushak63No} (Locked)','info')">Mushak 6.3 Register</button>
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Mushak 6.7 Credit Note ready — original Mushak 6.3 preserved','warning')">Issue Return / Exchange</button>
+                <button class="btn btn-secondary btn-sm" onclick="showToast('GL Journal ${inv.glVoucher}: DR ${fmtMoney(inv.glDebit)} = CR ${fmtMoney(inv.glCredit)}','success')">View GL Journal</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <button class="btn btn-secondary btn-sm" onclick="showToast('Printing 80mm Thermal Receipt for ${inv.invoiceNo}','success');window.print()">Print Thermal 80mm</button>
+                <button class="btn btn-primary btn-sm" onclick="showToast('Printing A4 Mushak 6.3 (${inv.mushak63No})','success');window.print()">Print Mushak 6.3 (A4)</button>
+                <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close (Esc)</button>
+              </div>
+            </div>
+          </div>
+        `
+      );
+    };
 
     // =========================================================================
     // MAIN RENDER
