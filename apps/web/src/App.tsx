@@ -52,10 +52,13 @@ import { LiveProductionBoard } from './modules/03-live-production-board/LiveProd
 import { NbrMushakStudio } from './modules/04-taxation-mushak-nbr/NbrMushakStudio';
 import { TreasuryBankingStudio } from './modules/05-treasury-banking-loans/TreasuryBankingStudio';
 import { CommercialFobStudio } from './modules/06-commercial-merchandising/CommercialFobStudio';
+import { SecurityGatePassStudio } from './modules/07-security-gate-pass/SecurityGatePassStudio';
 import { MaintenanceEtpStudio } from './modules/09-maintenance-utility-etp/MaintenanceEtpStudio';
+import { ProcurementStudio } from './modules/11-supply-chain-procurement/ProcurementStudio';
 import { InventoryWmsStudio } from './modules/12-inventory-warehouse/InventoryWmsStudio';
 import { ImportExportLcStudio } from './modules/15-import-export-lc/ImportExportLcStudio';
 import { SystemAdminStudio } from './modules/20-it-system-admin/SystemAdminStudio';
+import { HeavyIndustryPlantsStudio } from './modules/30-heavy-industry-plants/HeavyIndustryPlantsStudio';
 import { DOMAIN_GROUPS, ERP_MODULES, ErpModuleMeta } from './store/erpCatalog';
 import { ErpProvider, useErp } from './store/ErpContext';
 import { formatMoney } from './utils/currency';
@@ -383,14 +386,20 @@ const ErpShell: React.FC = () => {
               <TreasuryBankingStudio />
             ) : selectedModule.key === 'commercial-merchandising' ? (
               <CommercialFobStudio />
+            ) : selectedModule.key === 'security-gate-pass' ? (
+              <SecurityGatePassStudio />
             ) : selectedModule.key === 'maintenance-utility-etp' ? (
               <MaintenanceEtpStudio />
+            ) : selectedModule.key === 'supply-chain-procurement' ? (
+              <ProcurementStudio />
             ) : selectedModule.key === 'inventory-warehouse' ? (
               <InventoryWmsStudio />
             ) : selectedModule.key === 'import-export-lc' ? (
               <ImportExportLcStudio />
             ) : selectedModule.key === 'it-system-admin' ? (
               <SystemAdminStudio />
+            ) : selectedModule.key === 'heavy-industry-plants' ? (
+              <HeavyIndustryPlantsStudio />
             ) : (
               <GenericModuleStudio
                 key={`${selectedModule.key}:${selectedSubmodule}`}
