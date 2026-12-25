@@ -50,8 +50,10 @@ import { Core10GlWorkspace } from './modules/01-financial-management/Core10GlWor
 import { HrmPayrollStudio } from './modules/02-human-capital-hrm/HrmPayrollStudio';
 import { LiveProductionBoard } from './modules/03-live-production-board/LiveProductionBoard';
 import { NbrMushakStudio } from './modules/04-taxation-mushak-nbr/NbrMushakStudio';
+import { TreasuryBankingStudio } from './modules/05-treasury-banking-loans/TreasuryBankingStudio';
 import { CommercialFobStudio } from './modules/06-commercial-merchandising/CommercialFobStudio';
 import { MaintenanceEtpStudio } from './modules/09-maintenance-utility-etp/MaintenanceEtpStudio';
+import { InventoryWmsStudio } from './modules/12-inventory-warehouse/InventoryWmsStudio';
 import { ImportExportLcStudio } from './modules/15-import-export-lc/ImportExportLcStudio';
 import { SystemAdminStudio } from './modules/20-it-system-admin/SystemAdminStudio';
 import { DOMAIN_GROUPS, ERP_MODULES, ErpModuleMeta } from './store/erpCatalog';
@@ -377,10 +379,14 @@ const ErpShell: React.FC = () => {
               <LiveProductionBoard initialSection={selectedSubmodule} />
             ) : selectedModule.key === 'taxation-mushak-nbr' ? (
               <NbrMushakStudio />
+            ) : selectedModule.key === 'treasury-banking-loans' ? (
+              <TreasuryBankingStudio />
             ) : selectedModule.key === 'commercial-merchandising' ? (
               <CommercialFobStudio />
             ) : selectedModule.key === 'maintenance-utility-etp' ? (
               <MaintenanceEtpStudio />
+            ) : selectedModule.key === 'inventory-warehouse' ? (
+              <InventoryWmsStudio />
             ) : selectedModule.key === 'import-export-lc' ? (
               <ImportExportLcStudio />
             ) : selectedModule.key === 'it-system-admin' ? (
