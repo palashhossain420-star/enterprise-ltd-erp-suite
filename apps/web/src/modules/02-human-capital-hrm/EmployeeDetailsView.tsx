@@ -73,6 +73,12 @@ export interface EmployeeDetailRecord {
   paymentType?: 'CASH' | 'BANK' | 'MFS';
   bankAccountNumber?: string;
   walletNumber?: string;
+  division?: string;
+  district?: string;
+  upazilaThana?: string;
+  postOffice?: string;
+  unionWard?: string;
+  village?: string;
 }
 
 interface EmployeeDetailsViewProps {

@@ -3,12 +3,12 @@ import React, { useMemo, useState } from 'react';
 import { ClientAttachment } from '../../components/AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { GlassCard } from '../../components/GlassCard';
-import { Modal } from '../../components/Modal';
 import { useErp } from '../../store/ErpContext';
 import { formatBdt } from '../../utils/currency';
 import { useHidBarcodeScanner } from '../../utils/hidScanner';
 import { BD_RMG_POLICIES, computeBdPayroll } from '../../utils/payroll';
 import { EmployeeDetailRecord, EmployeeDetailsView } from './EmployeeDetailsView';
+import { EnrollEmployeeModal } from './EnrollEmployeeModal';
 
 type HrmTab = 'DIRECTORY' | 'PAYROLL' | 'HR_FORMS';
 
@@ -28,12 +28,12 @@ interface EmployeeRow extends EmployeeDetailRecord {
 }
 
 const INITIAL_EMPLOYEES: EmployeeRow[] = [
-  { id: 'emp-1', code: 'TEX-1001', barcodeUid: 'HID-TEX-1001', companyCode: 'ENT-TEX', name: 'Salma Akter', designation: 'Senior Sewing Operator', department: 'Production', section: 'SEWING', grade: 'G3', joinDate: '2022-03-10', bloodGroup: 'O+', phone: '+8801711001001', basicBdt: 7800, grossBdt: 14150, status: 'ACTIVE' },
-  { id: 'emp-2', code: 'TEX-1002', barcodeUid: 'HID-TEX-1002', companyCode: 'ENT-TEX', name: 'Rashedul Islam', designation: 'Junior Sewing Operator', department: 'Production', section: 'SEWING', grade: 'G4', joinDate: '2024-01-15', bloodGroup: 'B+', phone: '+8801711001002', basicBdt: 6700, grossBdt: 12500, status: 'ACTIVE' },
-  { id: 'emp-3', code: 'TEX-1003', barcodeUid: 'HID-TEX-1003', companyCode: 'ENT-TEX', name: 'Momena Begum', designation: 'Master Cutting Operator', department: 'Production', section: 'CUTTING', grade: 'G2', joinDate: '2021-06-01', bloodGroup: 'A+', phone: '+8801711001003', basicBdt: 8400, grossBdt: 15050, status: 'ACTIVE' },
-  { id: 'emp-4', code: 'TEX-1004', barcodeUid: 'HID-TEX-1004', companyCode: 'ENT-TEX', name: 'Sohel Mia', designation: 'Knitting Technician', department: 'Production', section: 'KNITTING', grade: 'G3', joinDate: '2023-02-20', bloodGroup: 'AB+', phone: '+8801711001004', basicBdt: 7200, grossBdt: 13250, status: 'ACTIVE' },
-  { id: 'emp-5', code: 'TEX-1005', barcodeUid: 'HID-TEX-1005', companyCode: 'ENT-TEX', name: 'Taslima Khatun', designation: 'Quality Finishing Lead', department: 'Production', section: 'FINISHING', grade: 'G2', joinDate: '2020-09-12', bloodGroup: 'O-', phone: '+8801711001005', basicBdt: 8000, grossBdt: 14450, status: 'ACTIVE' },
-  { id: 'emp-6', code: 'STL-2001', barcodeUid: 'HID-STL-2001', companyCode: 'ENT-STL', name: 'Jahangir Alam', designation: 'Furnace Shift Engineer', department: 'Smelting', section: 'PLANT', grade: 'E2', joinDate: '2021-11-05', bloodGroup: 'A-', phone: '+8801711002001', basicBdt: 24000, grossBdt: 40500, status: 'ACTIVE' },
+  { id: 'emp-1', code: 'TEX-1001', barcodeUid: 'HID-TEX-1001', biometricDeviceId: '1145', companyCode: 'ENT-TEX', name: 'Salma Akter', designation: 'Senior Sewing Operator', department: 'Production', section: 'SEWING', grade: 'G3', joinDate: '2022-03-10', bloodGroup: 'O+', phone: '+8801711001001', basicBdt: 7800, grossBdt: 14150, status: 'ACTIVE' },
+  { id: 'emp-2', code: 'TEX-1002', barcodeUid: 'HID-TEX-1002', biometricDeviceId: '1146', companyCode: 'ENT-TEX', name: 'Rashedul Islam', designation: 'Junior Sewing Operator', department: 'Production', section: 'SEWING', grade: 'G4', joinDate: '2024-01-15', bloodGroup: 'B+', phone: '+8801711001002', basicBdt: 6700, grossBdt: 12500, status: 'ACTIVE' },
+  { id: 'emp-3', code: 'TEX-1003', barcodeUid: 'HID-TEX-1003', biometricDeviceId: '1147', companyCode: 'ENT-TEX', name: 'Momena Begum', designation: 'Master Cutting Operator', department: 'Production', section: 'CUTTING', grade: 'G2', joinDate: '2021-06-01', bloodGroup: 'A+', phone: '+8801711001003', basicBdt: 8400, grossBdt: 15050, status: 'ACTIVE' },
+  { id: 'emp-4', code: 'TEX-1004', barcodeUid: 'HID-TEX-1004', biometricDeviceId: '1148', companyCode: 'ENT-TEX', name: 'Sohel Mia', designation: 'Knitting Technician', department: 'Production', section: 'KNITTING', grade: 'G3', joinDate: '2023-02-20', bloodGroup: 'AB+', phone: '+8801711001004', basicBdt: 7200, grossBdt: 13250, status: 'ACTIVE' },
+  { id: 'emp-5', code: 'TEX-1005', barcodeUid: 'HID-TEX-1005', biometricDeviceId: '1149', companyCode: 'ENT-TEX', name: 'Taslima Khatun', designation: 'Quality Finishing Lead', department: 'Production', section: 'FINISHING', grade: 'G2', joinDate: '2020-09-12', bloodGroup: 'O-', phone: '+8801711001005', basicBdt: 8000, grossBdt: 14450, status: 'ACTIVE' },
+  { id: 'emp-6', code: 'STL-2001', barcodeUid: 'HID-STL-2001', biometricDeviceId: '1150', companyCode: 'ENT-STL', name: 'Jahangir Alam', designation: 'Furnace Shift Engineer', department: 'Smelting', section: 'PLANT', grade: 'E2', joinDate: '2021-11-05', bloodGroup: 'A-', phone: '+8801711002001', basicBdt: 24000, grossBdt: 40500, status: 'ACTIVE' },
 ];
 
 function resolveInitialTab(submodule?: string): HrmTab {
@@ -52,23 +52,27 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
   const [employees, setEmployees] = useState<EmployeeRow[]>(INITIAL_EMPLOYEES);
   const [attachments, setAttachments] = useState<ClientAttachment[]>([]);
   const [viewEmp, setViewEmp] = useState<EmployeeRow | null>(null);
-  const [empFiles, setEmpFiles] = useState<File[]>([]);
   const [addEmpOpen, setAddEmpOpen] = useState(false);
   const [lastScannedBadge, setLastScannedBadge] = useState<string | null>(null);
 
-  // Add Employee Entry Form State
-  const [empCode, setEmpCode] = useState('TEX-1006');
-  const [empName, setEmpName] = useState('');
-  const [empDesignation, setEmpDesignation] = useState('Sewing Operator');
-  const [empDepartment, setEmpDepartment] = useState('Production');
-  const [empSection, setEmpSection] = useState('SEWING');
-  const [empGrade, setEmpGrade] = useState('G4');
-  const [empBlood, setEmpBlood] = useState('O+');
-  const [empPhone, setEmpPhone] = useState('+8801711001099');
-  const [empBasic, setEmpBasic] = useState(6700);
-  const [empPaymentType, setEmpPaymentType] = useState<'CASH' | 'BANK' | 'MFS'>('CASH');
-  const [empBankAccount, setEmpBankAccount] = useState('');
-  const [empWalletNumber, setEmpWalletNumber] = useState('');
+  // Auto-generated next Employee Code & next Biometric Device ID (e.g., last 1150 -> next 1151)
+  const nextEmployeeCode = useMemo(() => {
+    const prefix = activeCompany.isGroup ? 'EMP' : activeCompany.code.replace('ENT-', '');
+    const maxNum = employees.reduce((max, emp) => {
+      const m = emp.code.match(/(\d+)$/);
+      const num = m ? Number(m[1]) : 1000;
+      return num > max && num < 2000 ? num : max;
+    }, 1005);
+    return `${prefix}-${maxNum + 1}`;
+  }, [employees, activeCompany]);
+
+  const nextBiometricId = useMemo(() => {
+    const maxBio = employees.reduce((max, emp) => {
+      const num = Number(String(emp.biometricDeviceId || '').replace(/\D/g, ''));
+      return Number.isFinite(num) && num > max ? num : max;
+    }, 1150);
+    return String(maxBio + 1);
+  }, [employees]);
 
   // Payroll Engine State
   const [policyCode, setPolicyCode] = useState<'BD_RMG_2023' | 'BD_RMG_2018'>('BD_RMG_2023');
@@ -147,48 +151,14 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
     showToast(`Switched payroll benchmark to ${BD_RMG_POLICIES[code].label}`, 'info');
   };
 
-  const handleAddEmployee = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleEnrollEmployee = (newEmp: EmployeeDetailRecord, files: File[]) => {
     if (activeRole.code === 'AUDITOR') {
       showToast('RBAC Guard: Auditor role is read-only.', 'error');
       return;
     }
-    const cleanCode = empCode.trim().toUpperCase();
-    if (!cleanCode || !empName.trim()) {
-      showToast('Employee Code and Full Name are required.', 'error');
-      return;
-    }
-    if (employees.some((x) => x.code.toUpperCase() === cleanCode)) {
-      showToast(`Employee Code ${cleanCode} already exists.`, 'error');
-      return;
-    }
-    const safeBasic = Math.max(4100, Number(empBasic) || 6700);
-    const computedGross = Math.round(safeBasic + safeBasic * 0.5 + 750 + 450 + 1250);
-
-    const newEmp: EmployeeRow = {
-      id: `emp-${Date.now()}`,
-      code: cleanCode,
-      barcodeUid: `HID-${cleanCode}`,
-      companyCode: activeCompany.isGroup ? 'ENT-TEX' : activeCompany.code,
-      name: empName.trim(),
-      designation: empDesignation.trim(),
-      department: empDepartment.trim(),
-      section: empSection,
-      grade: empGrade,
-      joinDate: new Date().toISOString().slice(0, 10),
-      bloodGroup: empBlood,
-      phone: empPhone.trim(),
-      basicBdt: safeBasic,
-      grossBdt: computedGross,
-      status: 'ACTIVE',
-      paymentType: empPaymentType,
-      bankAccountNumber: empPaymentType === 'BANK' ? empBankAccount.trim() : undefined,
-      walletNumber: empPaymentType === 'MFS' ? empWalletNumber.trim() : undefined,
-    };
-
     setEmployees((prev) => [newEmp, ...prev]);
-    if (empFiles.length > 0) {
-      const created: ClientAttachment[] = empFiles.map((f, idx) => ({
+    if (files.length > 0) {
+      const created: ClientAttachment[] = files.map((f, idx) => ({
         id: `att-${Date.now()}-${idx}`,
         companyId: newEmp.companyCode,
         moduleKey: 'human-capital-hrm',
@@ -200,14 +170,11 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
         createdAt: newEmp.joinDate,
       }));
       setAttachments((prev) => [...created, ...prev]);
-      setEmpFiles([]);
     }
     setSelectedEmpCode(newEmp.code);
-    setEmpCode(`TEX-${1007 + employees.length}`);
-    setEmpName('');
     setAddEmpOpen(false);
     showToast(
-      `Employee ${newEmp.name} (${newEmp.code}) enrolled — Gross ${formatBdt(newEmp.grossBdt)}`,
+      `Employee ${newEmp.name} (${newEmp.code}) enrolled · Biometric ID ${newEmp.biometricDeviceId} · Gross ${formatBdt(newEmp.grossBdt)}`,
       'success'
     );
   };
@@ -693,156 +660,15 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
         </div>
       )}
 
-      {/* Add New Employee Modal */}
-      <Modal
+      {/* Full Enroll New Employee Modal with Auto Code, Auto Biometric ID, Dropdowns & 64-District BD Geo Auto-Search */}
+      <EnrollEmployeeModal
         open={addEmpOpen}
-        title="Enroll New Employee (BD RMG 2023 Statutory Structure)"
-        subtitle="Automatically generates HID barcode UID and calculates 2023 statutory gross salary"
         onClose={() => setAddEmpOpen(false)}
-      >
-        <form onSubmit={handleAddEmployee} className="space-y-3.5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Employee Code</label>
-              <input value={empCode} onChange={(e) => setEmpCode(e.target.value)} className="erp-input" required />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Full Name</label>
-              <input
-                value={empName}
-                onChange={(e) => setEmpName(e.target.value)}
-                placeholder="e.g., Farida Yasmin"
-                className="erp-input"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Designation</label>
-              <input value={empDesignation} onChange={(e) => setEmpDesignation(e.target.value)} className="erp-input" required />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Department</label>
-              <input value={empDepartment} onChange={(e) => setEmpDepartment(e.target.value)} className="erp-input" required />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Production Section</label>
-              <select value={empSection} onChange={(e) => setEmpSection(e.target.value)} className="erp-input">
-                {['SPINNING', 'KNITTING', 'DYEING', 'CUTTING', 'PRINTING', 'EMBROIDERY', 'SEWING', 'FINISHING', 'ADMIN'].map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Grade</label>
-              <select value={empGrade} onChange={(e) => setEmpGrade(e.target.value)} className="erp-input">
-                {['G1', 'G2', 'G3', 'G4', 'E1', 'E2'].map((g) => (
-                  <option key={g} value={g}>{g}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Blood Group</label>
-              <select value={empBlood} onChange={(e) => setEmpBlood(e.target.value)} className="erp-input">
-                {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((b) => (
-                  <option key={b} value={b}>{b}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Basic Salary (BDT)</label>
-              <input
-                type="number"
-                min={4100}
-                value={empBasic}
-                onChange={(e) => setEmpBasic(Number(e.target.value) || 0)}
-                className="erp-input"
-                required
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Mobile Phone</label>
-              <input value={empPhone} onChange={(e) => setEmpPhone(e.target.value)} className="erp-input" required />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Payment Type</label>
-              <select
-                value={empPaymentType}
-                onChange={(e) => setEmpPaymentType(e.target.value as 'CASH' | 'BANK' | 'MFS')}
-                className="erp-input"
-              >
-                <option value="CASH">Cash</option>
-                <option value="BANK">Bank</option>
-                <option value="MFS">MFS</option>
-              </select>
-            </div>
-            {empPaymentType === 'BANK' && (
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  Bank Account Number
-                </label>
-                <input
-                  value={empBankAccount}
-                  onChange={(e) => setEmpBankAccount(e.target.value)}
-                  placeholder="e.g., 10293847561201"
-                  className="erp-input font-mono"
-                  required
-                />
-              </div>
-            )}
-            {empPaymentType === 'MFS' && (
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  Wallet Number
-                </label>
-                <input
-                  value={empWalletNumber}
-                  onChange={(e) => setEmpWalletNumber(e.target.value)}
-                  placeholder="e.g., 01711-000000 (bKash / Nagad / Rocket)"
-                  className="erp-input font-mono"
-                  required
-                />
-              </div>
-            )}
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">
-              Attach NID / Photo / Appointment Docs (PDF / Image)
-            </label>
-            <input
-              type="file"
-              multiple
-              onChange={(e) => setEmpFiles(Array.from(e.target.files || []))}
-              className="erp-input"
-            />
-          </div>
-
-          <div className="rounded-xl bg-blue-50/80 px-3.5 py-2.5 text-xs font-semibold text-[#0071e3]">
-            Auto-Computed 2023 Statutory Gross: {formatBdt(Math.round(empBasic + empBasic * 0.5 + 750 + 450 + 1250))} · HID Badge: HID-{empCode.toUpperCase()}
-          </div>
-
-          <div className="flex justify-end gap-2 pt-1">
-            <button type="button" onClick={() => setAddEmpOpen(false)} className="erp-btn-secondary">
-              Cancel
-            </button>
-            <button type="submit" className="erp-btn-primary">
-              Enroll Employee
-            </button>
-          </div>
-        </form>
-      </Modal>
+        nextEmployeeCode={nextEmployeeCode}
+        nextBiometricId={nextBiometricId}
+        companyCode={activeCompany.isGroup ? 'ENT-TEX' : activeCompany.code}
+        onEnroll={handleEnrollEmployee}
+      />
     </div>
   );
 };
