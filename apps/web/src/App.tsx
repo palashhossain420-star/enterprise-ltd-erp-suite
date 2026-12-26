@@ -145,7 +145,7 @@ const ErpShell: React.FC = () => {
         onOpenLogin={() => setLoginOpen(true)}
       />
 
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+      <main className="w-full px-4 py-5 sm:px-6 lg:px-8">
         {/* Breadcrumb Navigation (3-Level Drill-Down Indicator) */}
         <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
           <button

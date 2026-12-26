@@ -23,7 +23,7 @@ export const TopNavBar: React.FC<{
 
   return (
     <header className="no-print glass-bar sticky top-0 z-40">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand + macOS Traffic Lights */}
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">

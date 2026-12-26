@@ -1,4 +1,4 @@
-import { Plus, Printer, ScanBarcode, UserPlus } from 'lucide-react';
+import { Printer, ScanBarcode, UserPlus } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { ClientAttachment } from '../../components/AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
@@ -344,11 +344,6 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
             </button>
           ))}
         </div>
-
-        <button type="button" onClick={() => setAddEmpOpen(true)} className="erp-btn-primary text-xs">
-          <UserPlus className="h-4 w-4" />
-          Add New Employee
-        </button>
       </div>
 
       {/* TAB 1: EMPLOYEE DIRECTORY & ENTRY */}
@@ -380,8 +375,8 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
                 onViewClick={(r) => setViewEmp(r)}
                 toolbarRight={
                   <button type="button" onClick={() => setAddEmpOpen(true)} className="erp-btn-primary">
-                    <Plus className="h-4 w-4" />
-                    Add Employee
+                    <UserPlus className="h-4 w-4" />
+                    Add New Employee
                   </button>
                 }
               />
