@@ -19,7 +19,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Modal } from '../../components/Modal';
 import { useErp } from '../../store/ErpContext';
 import { formatBdt } from '../../utils/currency';
-import { downloadCsv } from '../../utils/csv';
+import { exportRowsToCsv } from '../../utils/csvExport';
 
 export interface EmployeeDetailRecord {
   id: string;
@@ -119,20 +119,24 @@ export const EmployeeDetailsView: React.FC<EmployeeDetailsViewProps> = ({
   }, [employee.grossBdt]);
 
   const handleExportAttendance = () => {
-    downloadCsv(
+    exportRowsToCsv(
       `attendance_${employee.code.toLowerCase()}`,
-      ['Employee Code', 'Full Name', 'Department', 'Shift', 'Biometric ID', 'Casual Leave', 'Sick Leave', 'Daily Status'],
+      [employee],
       [
-        [
-          employee.code,
-          employee.name,
-          employee.department,
-          employee.assignedShift || 'Day Shift (09:00 - 18:00)',
-          employee.biometricDeviceId || '1209',
-          `${employee.casualLeaveTotal ?? 10} / ${employee.casualLeaveTotal ?? 10}`,
-          `${employee.sickLeaveTotal ?? 14} / ${employee.sickLeaveTotal ?? 14}`,
-          employee.dailyStatus || 'No Data',
-        ],
+        { header: 'Employee Code', accessor: (r) => r.code },
+        { header: 'Full Name', accessor: (r) => r.name },
+        { header: 'Department', accessor: (r) => r.department },
+        { header: 'Shift', accessor: (r) => r.assignedShift || 'Day Shift (09:00 - 18:00)' },
+        { header: 'Biometric ID', accessor: (r) => r.biometricDeviceId || '1209' },
+        {
+          header: 'Casual Leave',
+          accessor: (r) => `${r.casualLeaveTotal ?? 10} / ${r.casualLeaveTotal ?? 10}`,
+        },
+        {
+          header: 'Sick Leave',
+          accessor: (r) => `${r.sickLeaveTotal ?? 14} / ${r.sickLeaveTotal ?? 14}`,
+        },
+        { header: 'Daily Status', accessor: (r) => r.dailyStatus || 'No Data' },
       ]
     );
     showToast(`Exported attendance log for ${employee.name} (${employee.code}).`, 'success');

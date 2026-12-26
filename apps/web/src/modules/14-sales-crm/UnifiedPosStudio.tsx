@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GlassCard } from '../../components/GlassCard';
-import { useHidBarcodeScanner } from '../../hooks/useHidBarcodeScanner';
+import { useHidBarcodeScanner } from '../../utils/hidScanner';
 import { useErp } from '../../store/ErpContext';
 import { formatMoney } from '../../utils/currency';
 import { SaleDetailsAuditModal } from './components/SaleDetailsAuditModal';
@@ -217,10 +217,10 @@ export const UnifiedPosStudio: React.FC = () => {
   );
 
   // Global USB HID Barcode Scanner Listener (Retail mode)
-  useHidBarcodeScanner({
-    enabled: bottomTab === 'POS_TERMINAL' && mode === 'RETAIL' && !activeSaleId,
-    onScan: (scannedCode) => addRetailBarcodeToCart(scannedCode),
-  });
+  useHidBarcodeScanner(
+    bottomTab === 'POS_TERMINAL' && mode === 'RETAIL' && !activeSaleId,
+    (scannedCode) => addRetailBarcodeToCart(scannedCode)
+  );
 
   // Add Wholesale Color x Size Matrix to Cart (validating WH-BULK stock)
   const addWholesaleMatrixToCart = () => {
