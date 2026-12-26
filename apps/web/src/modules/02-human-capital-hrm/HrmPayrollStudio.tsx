@@ -4,11 +4,11 @@ import { ClientAttachment } from '../../components/AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { GlassCard } from '../../components/GlassCard';
 import { Modal } from '../../components/Modal';
-import { RecordViewModal } from '../../components/RecordViewModal';
 import { useErp } from '../../store/ErpContext';
 import { formatBdt } from '../../utils/currency';
 import { useHidBarcodeScanner } from '../../utils/hidScanner';
 import { BD_RMG_POLICIES, computeBdPayroll } from '../../utils/payroll';
+import { EmployeeDetailRecord, EmployeeDetailsView } from './EmployeeDetailsView';
 
 type HrmTab = 'DIRECTORY' | 'PAYROLL' | 'HR_FORMS';
 
@@ -23,22 +23,7 @@ const HR_FORM_TYPES = [
   { key: 'LEAVE_APPLICATION', label: 'Leave Application Form' },
 ] as const;
 
-interface EmployeeRow {
-  id: string;
-  code: string;
-  barcodeUid: string;
-  companyCode: string;
-  name: string;
-  designation: string;
-  department: string;
-  section: string;
-  grade: string;
-  joinDate: string;
-  bloodGroup: string;
-  phone: string;
-  basicBdt: number;
-  grossBdt: number;
-  status: 'ACTIVE' | 'ON_LEAVE' | 'SUSPENDED';
+interface EmployeeRow extends EmployeeDetailRecord {
   attachmentCount?: number;
 }
 
@@ -311,6 +296,21 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
       csvValue: (r) => r.status,
     },
   ];
+
+  if (viewEmp) {
+    return (
+      <EmployeeDetailsView
+        employee={viewEmp}
+        onBack={() => setViewEmp(null)}
+        onUpdateEmployee={(updated) => {
+          setEmployees((prev) =>
+            prev.map((e) => (e.id === updated.id ? { ...e, ...updated } : e))
+          );
+          setViewEmp({ ...viewEmp, ...updated });
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -799,28 +799,6 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
           </div>
         </form>
       </Modal>
-
-      <RecordViewModal
-        open={Boolean(viewEmp)}
-        title={viewEmp ? `Employee Profile — ${viewEmp.name} (${viewEmp.code})` : 'Employee Profile'}
-        subtitle={viewEmp ? `${viewEmp.companyCode} · ${viewEmp.designation} · Grade ${viewEmp.grade}` : ''}
-        fields={
-          viewEmp
-            ? [
-                { label: 'Employee Code', value: viewEmp.code },
-                { label: 'HID Barcode UID', value: viewEmp.barcodeUid },
-                { label: 'Department / Section', value: `${viewEmp.department} · ${viewEmp.section}` },
-                { label: 'Join Date / Blood Group', value: `${viewEmp.joinDate} · ${viewEmp.bloodGroup}` },
-                { label: 'Basic Salary (BDT)', value: formatBdt(viewEmp.basicBdt) },
-                { label: '2023 Statutory Gross', value: formatBdt(viewEmp.grossBdt) },
-                { label: 'Mobile Phone', value: viewEmp.phone },
-                { label: 'Status', value: viewEmp.status },
-              ]
-            : []
-        }
-        attachments={viewEmp ? attachments.filter((a) => a.recordId === viewEmp.code) : []}
-        onClose={() => setViewEmp(null)}
-      />
     </div>
   );
 };

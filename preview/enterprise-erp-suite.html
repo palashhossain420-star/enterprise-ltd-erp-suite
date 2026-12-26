@@ -1241,7 +1241,191 @@
       };
     }
 
+    function renderEmployeeDetailsPage(empCode) {
+      const e = state.employees.find(x => x.code === empCode) || state.employees[0];
+      if (!e) return '';
+      const grossBdt = Math.round(e.basic + e.basic * 0.5 + 750 + 450 + 1250);
+      const b55 = Math.round(grossBdt * 0.55);
+      const hr25 = Math.round(grossBdt * 0.25);
+      const med5 = Math.round(grossBdt * 0.05);
+      const tr5 = Math.round(grossBdt * 0.05);
+      const fd10 = grossBdt - b55 - hr25 - med5 - tr5;
+      const initials = (e.name || 'EM').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const payableAcc = 'SP-2026-' + (e.code.replace(/\D/g, '').slice(-4) || '0205') + ' · Salary Payable - ' + e.name;
+
+      return `
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+            <button class="btn btn-secondary btn-sm" onclick="state.selectedEmpDetailCode=null;render()">← Back to Employees</button>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Viewing Employee Ledger for ${escapeHtml(e.name)}','info')">Employee Ledger</button>
+              <button class="btn btn-secondary btn-sm" onclick="openPrintStudioModal()">Print ID Card</button>
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Exported Attendance CSV for ${escapeHtml(e.code)}','success')">Export Attendance</button>
+              <button class="btn btn-primary btn-sm" style="background:#1d1d1f" onclick="showToast('Edit mode ready for ${escapeHtml(e.name)}','info')">Edit Employee</button>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:20px;background:#fff">
+            <div style="margin-bottom:18px">
+              <div style="font-size:16px;font-weight:700;color:#1d1d1f">Employee Details</div>
+              <div style="font-size:12px;color:var(--muted)">View complete information about this employee</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,1fr);gap:24px;align-items:start">
+              <div style="display:flex;flex-direction:column;gap:22px">
+                <div>
+                  <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px">Personal Information</div>
+                  <div class="grid-3" style="font-size:12px;gap:14px">
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Employee Code</div><div style="margin-top:4px"><span style="font-family:monospace;font-weight:700;background:#f1f5f9;padding:2px 7px;border-radius:6px">${escapeHtml(e.code)}</span></div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Full Name</div><div style="margin-top:4px;font-weight:600">${escapeHtml(e.name)}</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Email Address</div><div style="margin-top:4px">${escapeHtml(e.code.toLowerCase())}@enterprise-ltd.com</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Phone Number</div><div style="margin-top:4px">${escapeHtml(e.phone || '+8801711001001')}</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">National ID / Passport</div><div style="margin-top:4px;font-family:monospace">20044414240005371</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Status</div><div style="margin-top:4px"><span style="background:#1d1d1f;color:#fff;padding:2px 10px;border-radius:99px;font-size:10px;font-weight:700">Active</span></div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Gender</div><div style="margin-top:4px">Male</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Blood Group</div><div style="margin-top:4px;font-weight:700;color:var(--blue)">${escapeHtml(e.blood || 'B+')}</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Date of Birth</div><div style="margin-top:4px">Feb 20, 2000</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Linked User</div><div style="margin-top:4px;color:var(--muted)">Not linked</div></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px">Job Information</div>
+                  <div class="grid-3" style="font-size:12px;gap:14px">
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Designation</div><div style="margin-top:4px;font-weight:600">${escapeHtml(e.designation)}</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Department</div><div style="margin-top:4px">${escapeHtml(e.section)}</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Floor</div><div style="margin-top:4px">-</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Line</div><div style="margin-top:4px">-</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Employee Skills</div><div style="margin-top:4px">-</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Monthly Salary</div><div style="margin-top:4px;font-weight:700">${fmtBdt(grossBdt)}</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Joining Date</div><div style="margin-top:4px">Nov 26, 2024</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Warehouse</div><div style="margin-top:4px">${escapeHtml(e.section)} · Central Hub</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Assigned Shift</div><div style="margin-top:4px">Regular Shift (08:00 - 17:00)</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Type</div><div style="margin-top:4px">Grade ${escapeHtml(e.grade)}</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Biometric Device ID</div><div style="margin-top:4px;font-family:monospace;font-weight:700">1209</div></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px">Address Information</div>
+                  <div class="grid-2" style="font-size:12px;gap:14px">
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Street Address</div><div style="margin-top:4px">-</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Location</div><div style="margin-top:4px">-</div></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px">Emergency Contact</div>
+                  <div class="grid-3" style="font-size:12px;gap:14px">
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Contact Name</div><div style="margin-top:4px">-</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Relation</div><div style="margin-top:4px">-</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Phone Number</div><div style="margin-top:4px">-</div></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px">Nominee Information</div>
+                  <div class="grid-3" style="font-size:12px;gap:14px">
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Nominee Name</div><div style="margin-top:4px">-</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Phone Number</div><div style="margin-top:4px">-</div></div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Address</div><div style="margin-top:4px">-</div></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px">Accounting Information</div>
+                  <div class="grid-2" style="font-size:12px;gap:14px">
+                    <div>
+                      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Salary Payable Account</div>
+                      <div style="margin-top:6px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#f8fafc">
+                        <div style="font-weight:600">${escapeHtml(payableAcc)}</div>
+                        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:2px">Payable Liability</div>
+                      </div>
+                    </div>
+                    <div><div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Advance Account</div><div style="margin-top:6px">-</div></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:12px">Salary Structure Breakdown</div>
+                  <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#f8fafc;border-bottom:1px solid var(--border)">
+                      <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Structure Policy</div>
+                        <div style="font-size:13px;font-weight:700">Default</div>
+                        <div style="font-size:11px;color:var(--muted)">Using assigned employee type policy</div>
+                      </div>
+                      <div style="text-align:right">
+                        <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">Gross Salary</div>
+                        <div style="font-size:14px;font-weight:800">${fmtBdt(grossBdt)}</div>
+                      </div>
+                    </div>
+                    <div class="table-wrap">
+                      <table>
+                        <thead><tr><th>Salary Component</th><th style="text-align:center">Percentage</th><th class="num">Amount (BDT)</th></tr></thead>
+                        <tbody>
+                          <tr><td>Basic Salary</td><td style="text-align:center">55%</td><td class="num"><strong>${fmtBdt(b55)}</strong></td></tr>
+                          <tr><td>House Rent</td><td style="text-align:center">25%</td><td class="num"><strong>${fmtBdt(hr25)}</strong></td></tr>
+                          <tr><td>Medical Allowance</td><td style="text-align:center">5%</td><td class="num"><strong>${fmtBdt(med5)}</strong></td></tr>
+                          <tr><td>Transport Allowance</td><td style="text-align:center">5%</td><td class="num"><strong>${fmtBdt(tr5)}</strong></td></tr>
+                          <tr><td>Food Allowance</td><td style="text-align:center">10%</td><td class="num"><strong>${fmtBdt(fd10)}</strong></td></tr>
+                        </tbody>
+                        <tfoot><tr><td>Base Gross Salary</td><td style="text-align:center">100%</td><td class="num">${fmtBdt(grossBdt)}</td></tr></tfoot>
+                      </table>
+                    </div>
+                  </div>
+                  <div style="font-size:11px;font-style:italic;color:var(--muted);margin-top:8px">*This breakdown is generated from the assigned salary structure. Payroll uses the same structure during payroll generation.*</div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div style="border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;background:#fff">
+                  <div style="margin:0 auto;width:150px;height:185px;border-radius:12px;background:linear-gradient(180deg,#f1f5f9,#e2e8f0);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative">
+                    <span style="position:absolute;top:8px;left:8px;background:#fff;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700;color:var(--blue)">ID</span>
+                    <div style="width:68px;height:68px;border-radius:99px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;border:1px solid var(--border)">${initials}</div>
+                    <div style="margin-top:8px;font-family:monospace;font-size:10px;color:var(--muted)">${escapeHtml(e.code)}</div>
+                  </div>
+                  <div style="margin-top:12px;font-size:14px;font-weight:700">${escapeHtml(e.name)}</div>
+                  <div style="font-size:12px;color:var(--muted)">${escapeHtml(e.designation)}</div>
+                </div>
+
+                <div style="border:1px solid var(--border);border-radius:14px;padding:14px;background:#fff;font-size:12px">
+                  <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:10px">System Info</div>
+                  <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--muted)">Created</span><strong>Dec 22, 2025</strong></div>
+                  <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Updated</span><strong>Dec 23, 2025</strong></div>
+                </div>
+
+                <div style="border:1px solid var(--border);border-radius:14px;padding:14px;background:#fff;font-size:12px;display:flex;flex-direction:column;gap:10px">
+                  <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:6px">Attendance Status (2026)</div>
+                  <div style="display:flex;justify-content:space-between"><div><strong>Casual Leave</strong><div style="font-size:10px;color:var(--muted)">Annual quota</div></div><div style="text-align:right"><strong>10 / 10</strong><div style="font-size:10px;color:var(--muted)">Available</div></div></div>
+                  <div style="display:flex;justify-content:space-between"><div><strong>Sick Leave</strong><div style="font-size:10px;color:var(--muted)">Medical quota</div></div><div style="text-align:right"><strong>14 / 14</strong><div style="font-size:10px;color:var(--muted)">Available</div></div></div>
+                  <div style="display:flex;justify-content:space-between"><div><strong>Fines &amp; Penalties</strong><div style="font-size:10px;color:var(--muted)">Monthly / Total</div></div><div style="text-align:right"><strong>0 / 0</strong><div style="font-size:10px;color:var(--muted)">Current month</div></div></div>
+                  <div style="display:flex;justify-content:space-between"><div><strong>Advance / Loan Due</strong><div style="font-size:10px;color:var(--muted)">Outstanding</div></div><div style="text-align:right"><strong>BDT 0.00</strong><div style="font-size:10px;color:var(--muted)">No pending dues</div></div></div>
+                  <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:8px"><div><strong>Daily Status</strong><div style="font-size:10px;color:var(--muted)">Today's attendance</div></div><div style="text-align:right"><span class="badge" style="background:#f1f5f9;color:#475569">No Data</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding:18px;background:#fff">
+            <div style="font-size:14px;font-weight:700">Ledger</div>
+            <div style="font-size:12px;color:var(--muted)">Employee ledger transactions</div>
+            <div style="margin-top:12px;font-size:12px;color:var(--muted)">Coming soon</div>
+          </div>
+
+          <div class="glass-card" style="padding:18px;background:#fff">
+            <div style="font-size:14px;font-weight:700">Payroll History</div>
+            <div style="font-size:12px;color:var(--muted)">Historical payroll records</div>
+            <div style="margin-top:12px;font-size:12px;color:var(--muted)">Coming soon</div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderHrmWorkspace() {
+      if (state.selectedEmpDetailCode) {
+        return renderEmployeeDetailsPage(state.selectedEmpDetailCode);
+      }
       const p = state.payroll;
       const is2023 = p.gazette === '2023';
       const defaultBasic = is2023 ? 6700 : 4100;
@@ -1285,7 +1469,7 @@
                       <td>${escapeHtml(e.grade)}</td>
                       <td class="num">${fmtBdt(e.basic)}</td>
                       <td class="num"><strong>${fmtBdt(Math.round(e.basic + e.basic * 0.5 + 750 + 450 + 1250))}</strong></td>
-                      <td><button class="btn btn-secondary btn-sm" style="color:var(--blue)" onclick="openRecordViewModal('EMP','${e.code}')">View</button></td>
+                      <td><button class="btn btn-secondary btn-sm" style="color:var(--blue)" onclick="state.selectedEmpDetailCode='${e.code}';render()">View</button></td>
                     </tr>
                   `).join('')}
                 </tbody>
