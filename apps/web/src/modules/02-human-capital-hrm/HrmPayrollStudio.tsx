@@ -66,6 +66,9 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
   const [empBlood, setEmpBlood] = useState('O+');
   const [empPhone, setEmpPhone] = useState('+8801711001099');
   const [empBasic, setEmpBasic] = useState(6700);
+  const [empPaymentType, setEmpPaymentType] = useState<'CASH' | 'BANK' | 'MFS'>('CASH');
+  const [empBankAccount, setEmpBankAccount] = useState('');
+  const [empWalletNumber, setEmpWalletNumber] = useState('');
 
   // Payroll Engine State
   const [policyCode, setPolicyCode] = useState<'BD_RMG_2023' | 'BD_RMG_2018'>('BD_RMG_2023');
@@ -178,6 +181,9 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
       basicBdt: safeBasic,
       grossBdt: computedGross,
       status: 'ACTIVE',
+      paymentType: empPaymentType,
+      bankAccountNumber: empPaymentType === 'BANK' ? empBankAccount.trim() : undefined,
+      walletNumber: empPaymentType === 'MFS' ? empWalletNumber.trim() : undefined,
     };
 
     setEmployees((prev) => [newEmp, ...prev]);
@@ -771,6 +777,49 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
               <label className="mb-1 block text-xs font-semibold text-slate-600">Mobile Phone</label>
               <input value={empPhone} onChange={(e) => setEmpPhone(e.target.value)} className="erp-input" required />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">Payment Type</label>
+              <select
+                value={empPaymentType}
+                onChange={(e) => setEmpPaymentType(e.target.value as 'CASH' | 'BANK' | 'MFS')}
+                className="erp-input"
+              >
+                <option value="CASH">Cash</option>
+                <option value="BANK">Bank</option>
+                <option value="MFS">MFS</option>
+              </select>
+            </div>
+            {empPaymentType === 'BANK' && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Bank Account Number
+                </label>
+                <input
+                  value={empBankAccount}
+                  onChange={(e) => setEmpBankAccount(e.target.value)}
+                  placeholder="e.g., 10293847561201"
+                  className="erp-input font-mono"
+                  required
+                />
+              </div>
+            )}
+            {empPaymentType === 'MFS' && (
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Wallet Number
+                </label>
+                <input
+                  value={empWalletNumber}
+                  onChange={(e) => setEmpWalletNumber(e.target.value)}
+                  placeholder="e.g., 01711-000000 (bKash / Nagad / Rocket)"
+                  className="erp-input font-mono"
+                  required
+                />
+              </div>
+            )}
           </div>
 
           <div>

@@ -70,6 +70,9 @@ export interface EmployeeDetailRecord {
   finesTotal?: number;
   advanceDueBdt?: number;
   dailyStatus?: string;
+  paymentType?: 'CASH' | 'BANK' | 'MFS';
+  bankAccountNumber?: string;
+  walletNumber?: string;
 }
 
 interface EmployeeDetailsViewProps {

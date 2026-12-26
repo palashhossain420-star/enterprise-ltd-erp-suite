@@ -1201,6 +1201,24 @@
                 <input id="ne-basic" type="number" min="4100" value="6700" class="input" required />
               </div>
             </div>
+            <div class="grid-2">
+              <div>
+                <label style="font-size:12px;font-weight:600">Payment Type</label>
+                <select id="ne-pay-type" class="input">
+                  <option value="CASH">Cash</option>
+                  <option value="BANK">Bank</option>
+                  <option value="MFS">MFS</option>
+                </select>
+              </div>
+              <div id="ne-bank-wrap" style="display:none">
+                <label style="font-size:12px;font-weight:600">Bank Account Number</label>
+                <input id="ne-bank-acc" class="input" placeholder="e.g., 10293847561201" />
+              </div>
+              <div id="ne-mfs-wrap" style="display:none">
+                <label style="font-size:12px;font-weight:600">Wallet Number</label>
+                <input id="ne-mfs-wallet" class="input" placeholder="e.g., 01711-000000 (bKash / Nagad / Rocket)" />
+              </div>
+            </div>
             <div>
               <label style="font-size:12px;font-weight:600">Attach NID / Photo / Appointment Docs (PDF / Image)</label>
               <input id="ne-files" type="file" multiple class="input" />
@@ -1212,6 +1230,18 @@
           </form>
         `
       );
+      const payTypeEl = document.getElementById('ne-pay-type');
+      const bankWrap = document.getElementById('ne-bank-wrap');
+      const mfsWrap = document.getElementById('ne-mfs-wrap');
+      const bankInput = document.getElementById('ne-bank-acc');
+      const mfsInput = document.getElementById('ne-mfs-wallet');
+      payTypeEl.onchange = () => {
+        const v = payTypeEl.value;
+        bankWrap.style.display = v === 'BANK' ? 'block' : 'none';
+        mfsWrap.style.display = v === 'MFS' ? 'block' : 'none';
+        bankInput.required = v === 'BANK';
+        mfsInput.required = v === 'MFS';
+      };
       document.getElementById('new-emp-form').onsubmit = (e) => {
         e.preventDefault();
         const code = document.getElementById('ne-code').value.trim().toUpperCase();
@@ -1221,6 +1251,7 @@
         }
         const basic = Math.max(4100, Number(document.getElementById('ne-basic').value) || 6700);
         const fileList = Array.from(document.getElementById('ne-files').files || []);
+        const paymentType = payTypeEl.value;
         const emp = {
           code,
           name: document.getElementById('ne-name').value.trim(),
@@ -1230,11 +1261,14 @@
           basic,
           joinDate: '2026-04-18',
           blood: 'O+',
+          paymentType,
+          bankAccountNumber: paymentType === 'BANK' ? bankInput.value.trim() : '',
+          walletNumber: paymentType === 'MFS' ? mfsInput.value.trim() : '',
         };
         state.employees.unshift(emp);
         saveFilesForRecord(emp.code, fileList);
         state.hrFormDraft.employeeCode = emp.code;
-        recordAudit('human-capital-hrm', 'EMPLOYEE_ENROLLED', emp.name + ' (' + emp.code + ') Basic BDT ' + emp.basic);
+        recordAudit('human-capital-hrm', 'EMPLOYEE_ENROLLED', emp.name + ' (' + emp.code + ') Basic BDT ' + emp.basic + ' · ' + paymentType);
         closeModal();
         showToast('Enrolled ' + emp.name + ' (' + emp.code + ') into Employee Directory.', 'success');
         render();
