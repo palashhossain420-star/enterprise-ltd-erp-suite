@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { env } from '../config/env';
 import {
   AttachmentRecord,
+  AttendanceLogRecord,
   AuditLogEntry,
   ChartOfAccount,
   Company,
@@ -13,6 +14,10 @@ import {
   GlVoucher,
   HrIssuedForm,
   HrLabourPolicy,
+  PayrollRunRecord,
+  PosProductSku,
+  PosSaleRecord,
+  PosStockTransfer,
   PrinterProfile,
   ProductionHourlyLog,
   ProductionSection,
@@ -43,6 +48,11 @@ export class ErpDatastore {
   public glKpis: GlKpiSnapshot[] = [];
   public labourPolicies: HrLabourPolicy[] = [];
   public employees: EmployeeRecord[] = [];
+  public attendanceLogs: AttendanceLogRecord[] = [];
+  public payrollRuns: PayrollRunRecord[] = [];
+  public posProducts: PosProductSku[] = [];
+  public posTransfers: PosStockTransfer[] = [];
+  public posSales: PosSaleRecord[] = [];
   public hrForms: HrIssuedForm[] = [];
   public productionSections: ProductionSection[] = [];
   public productionStyles: ProductionStyle[] = [];
@@ -406,12 +416,12 @@ export class ErpDatastore {
     ];
 
     this.employees = [
-      { id: '61000000-0000-0000-0000-000000000001', company_id: TEX_ID, employee_code: 'TEX-1001', barcode_uid: 'HID-TEX-1001', full_name: 'Salma Akter', designation: 'Senior Sewing Operator', department: 'Production', production_section: 'SEWING', grade_code: 'G3', join_date: '2022-03-10', nid_number: '1995482910384', blood_group: 'O+', phone: '+8801711001001', email: 'salma.akter@enterprise-ltd.com', basic_salary_bdt: 7800, house_rent_bdt: 3900, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 14150, employment_status: 'ACTIVE' },
-      { id: '61000000-0000-0000-0000-000000000002', company_id: TEX_ID, employee_code: 'TEX-1002', barcode_uid: 'HID-TEX-1002', full_name: 'Rashedul Islam', designation: 'Junior Sewing Operator', department: 'Production', production_section: 'SEWING', grade_code: 'G4', join_date: '2024-01-15', nid_number: '1998482910385', blood_group: 'B+', phone: '+8801711001002', email: 'rashedul.i@enterprise-ltd.com', basic_salary_bdt: 6700, house_rent_bdt: 3350, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 12500, employment_status: 'ACTIVE' },
-      { id: '61000000-0000-0000-0000-000000000003', company_id: TEX_ID, employee_code: 'TEX-1003', barcode_uid: 'HID-TEX-1003', full_name: 'Momena Begum', designation: 'Master Cutting Operator', department: 'Production', production_section: 'CUTTING', grade_code: 'G2', join_date: '2021-06-01', nid_number: '1993482910386', blood_group: 'A+', phone: '+8801711001003', email: 'momena.b@enterprise-ltd.com', basic_salary_bdt: 8400, house_rent_bdt: 4200, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 15050, employment_status: 'ACTIVE' },
-      { id: '61000000-0000-0000-0000-000000000004', company_id: TEX_ID, employee_code: 'TEX-1004', barcode_uid: 'HID-TEX-1004', full_name: 'Sohel Mia', designation: 'Knitting Technician', department: 'Production', production_section: 'KNITTING', grade_code: 'G3', join_date: '2023-02-20', nid_number: '1996482910387', blood_group: 'AB+', phone: '+8801711001004', email: 'sohel.mia@enterprise-ltd.com', basic_salary_bdt: 7200, house_rent_bdt: 3600, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 13250, employment_status: 'ACTIVE' },
-      { id: '61000000-0000-0000-0000-000000000005', company_id: TEX_ID, employee_code: 'TEX-1005', barcode_uid: 'HID-TEX-1005', full_name: 'Taslima Khatun', designation: 'Quality Finishing Lead', department: 'Production', production_section: 'FINISHING', grade_code: 'G2', join_date: '2020-09-12', nid_number: '1992482910388', blood_group: 'O-', phone: '+8801711001005', email: 'taslima.k@enterprise-ltd.com', basic_salary_bdt: 8000, house_rent_bdt: 4000, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 14450, employment_status: 'ACTIVE' },
-      { id: '61000000-0000-0000-0000-000000000006', company_id: STL_ID, employee_code: 'STL-2001', barcode_uid: 'HID-STL-2001', full_name: 'Jahangir Alam', designation: 'Furnace Shift Engineer', department: 'Smelting', production_section: null, grade_code: 'E2', join_date: '2021-11-05', nid_number: '1990482910389', blood_group: 'A-', phone: '+8801711002001', email: 'jahangir.a@enterprise-ltd.com', basic_salary_bdt: 24000, house_rent_bdt: 12000, medical_allowance_bdt: 1500, conveyance_bdt: 1000, food_allowance_bdt: 2000, gross_salary_bdt: 40500, employment_status: 'ACTIVE' },
+      { id: '61000000-0000-0000-0000-000000000001', company_id: TEX_ID, employee_code: 'TEX-1001', barcode_uid: 'HID-TEX-1001', biometric_device_id: '1145', full_name: 'Salma Akter', designation: 'Senior Sewing Operator', department: 'Production', production_section: 'SEWING', grade_code: 'G3', join_date: '2022-03-10', nid_number: '1995482910384', blood_group: 'O+', phone: '+8801711001001', email: 'salma.akter@enterprise-ltd.com', payment_type: 'MFS', wallet_number: '01711001001', basic_salary_bdt: 7800, house_rent_bdt: 3900, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 14150, employment_status: 'ACTIVE' },
+      { id: '61000000-0000-0000-0000-000000000002', company_id: TEX_ID, employee_code: 'TEX-1002', barcode_uid: 'HID-TEX-1002', biometric_device_id: '1146', full_name: 'Rashedul Islam', designation: 'Junior Sewing Operator', department: 'Production', production_section: 'SEWING', grade_code: 'G4', join_date: '2024-01-15', nid_number: '1998482910385', blood_group: 'B+', phone: '+8801711001002', email: 'rashedul.i@enterprise-ltd.com', payment_type: 'MFS', wallet_number: '01711001002', basic_salary_bdt: 6700, house_rent_bdt: 3350, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 12500, employment_status: 'ACTIVE' },
+      { id: '61000000-0000-0000-0000-000000000003', company_id: TEX_ID, employee_code: 'TEX-1003', barcode_uid: 'HID-TEX-1003', biometric_device_id: '1147', full_name: 'Momena Begum', designation: 'Master Cutting Operator', department: 'Production', production_section: 'CUTTING', grade_code: 'G2', join_date: '2021-06-01', nid_number: '1993482910386', blood_group: 'A+', phone: '+8801711001003', email: 'momena.b@enterprise-ltd.com', payment_type: 'BANK', bank_account_no: '105-204-0041103', basic_salary_bdt: 8400, house_rent_bdt: 4200, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 15050, employment_status: 'ACTIVE' },
+      { id: '61000000-0000-0000-0000-000000000004', company_id: TEX_ID, employee_code: 'TEX-1004', barcode_uid: 'HID-TEX-1004', biometric_device_id: '1148', full_name: 'Sohel Mia', designation: 'Knitting Technician', department: 'Production', production_section: 'KNITTING', grade_code: 'G3', join_date: '2023-02-20', nid_number: '1996482910387', blood_group: 'AB+', phone: '+8801711001004', email: 'sohel.mia@enterprise-ltd.com', payment_type: 'CASH', basic_salary_bdt: 7200, house_rent_bdt: 3600, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 13250, employment_status: 'ACTIVE' },
+      { id: '61000000-0000-0000-0000-000000000005', company_id: TEX_ID, employee_code: 'TEX-1005', barcode_uid: 'HID-TEX-1005', biometric_device_id: '1149', full_name: 'Taslima Khatun', designation: 'Quality Finishing Lead', department: 'Production', production_section: 'FINISHING', grade_code: 'G2', join_date: '2020-09-12', nid_number: '1992482910388', blood_group: 'O-', phone: '+8801711001005', email: 'taslima.k@enterprise-ltd.com', payment_type: 'BANK', bank_account_no: '105-204-0041105', basic_salary_bdt: 8000, house_rent_bdt: 4000, medical_allowance_bdt: 750, conveyance_bdt: 450, food_allowance_bdt: 1250, gross_salary_bdt: 14450, employment_status: 'ACTIVE' },
+      { id: '61000000-0000-0000-0000-000000000006', company_id: STL_ID, employee_code: 'STL-2001', barcode_uid: 'HID-STL-2001', biometric_device_id: '1150', full_name: 'Jahangir Alam', designation: 'Furnace Shift Engineer', department: 'Smelting', production_section: null, grade_code: 'E2', join_date: '2021-11-05', nid_number: '1990482910389', blood_group: 'A-', phone: '+8801711002001', email: 'jahangir.a@enterprise-ltd.com', payment_type: 'BANK', bank_account_no: '201-880-0092001', basic_salary_bdt: 24000, house_rent_bdt: 12000, medical_allowance_bdt: 1500, conveyance_bdt: 1000, food_allowance_bdt: 2000, gross_salary_bdt: 40500, employment_status: 'ACTIVE' },
     ];
 
     this.hrForms = [
@@ -546,6 +556,13 @@ export class ErpDatastore {
         },
       ];
     });
+
+    this.posProducts = [
+      { id: '80000000-0000-0000-0000-000000000001', company_id: TEX_ID, sku_code: 'SKU-POLO-NVY-M', barcode_uid: '890100100101', product_name: 'Classic Pique Polo — Navy (M)', category: 'Knitwear', size_label: 'M', color_label: 'Navy', retail_price_bdt: 1250, wholesale_price_bdt: 820, vat_rate_pct: 7.5, wh_bulk_qty: 600, sr_retail_qty: 48 },
+      { id: '80000000-0000-0000-0000-000000000002', company_id: TEX_ID, sku_code: 'SKU-DENIM-IND-32', barcode_uid: '890100100102', product_name: 'Selvedge Tapered Denim — Indigo (32)', category: 'Denim', size_label: '32', color_label: 'Indigo', retail_price_bdt: 2450, wholesale_price_bdt: 1680, vat_rate_pct: 7.5, wh_bulk_qty: 420, sr_retail_qty: 36 },
+      { id: '80000000-0000-0000-0000-000000000003', company_id: TEX_ID, sku_code: 'SKU-HOODIE-CHR-L', barcode_uid: '890100100103', product_name: 'Heavy Fleece Hoodie v2 — Charcoal (L)', category: 'Outerwear', size_label: 'L', color_label: 'Charcoal', retail_price_bdt: 2100, wholesale_price_bdt: 1420, vat_rate_pct: 7.5, wh_bulk_qty: 350, sr_retail_qty: 28 },
+      { id: '80000000-0000-0000-0000-000000000004', company_id: TEX_ID, sku_code: 'SKU-OXFD-WHT-L', barcode_uid: '890100100104', product_name: 'Executive Oxford Shirt — White (L)', category: 'Woven', size_label: 'L', color_label: 'White', retail_price_bdt: 1850, wholesale_price_bdt: 1220, vat_rate_pct: 7.5, wh_bulk_qty: 500, sr_retail_qty: 40 },
+    ];
 
     this.appendAuditLog({
       company_id: ALL_GROUP_ID,

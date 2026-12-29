@@ -441,12 +441,13 @@
         { id: 'v7', voucher_no: 'JV-2026-11399', type: 'JV', date: '2026-04-12', company: 'ENT-TEX', category: 'Fixed Assets', narration: 'Fixed Assets Knitting & Dyeing Machinery Depreciation', dr: 84000.00, cr: 84000.00, status: 'POSTED', files: 0 },
         { id: 'v8', voucher_no: 'JV-2026-11398', type: 'JV', date: '2026-04-11', company: 'ENT-TEX', category: 'Export Revenue', narration: 'Export Realization & EU Buyer Settlement — HM-Polo-09', dr: 70000.00, cr: 70000.00, status: 'POSTED', files: 0 },
       ],
+      payrollRunStatus: 'DRAFT',
       employees: [
-        { code: 'TEX-1001', name: 'Salma Akter', designation: 'Senior Sewing Operator', section: 'SEWING', grade: 'G3', basic: 7800, joinDate: '2022-03-10', blood: 'O+' },
-        { code: 'TEX-1002', name: 'Rashedul Islam', designation: 'Junior Sewing Operator', section: 'SEWING', grade: 'G4', basic: 6700, joinDate: '2024-01-15', blood: 'B+' },
-        { code: 'TEX-1003', name: 'Momena Begum', designation: 'Master Cutting Operator', section: 'CUTTING', grade: 'G2', basic: 8400, joinDate: '2021-06-01', blood: 'A+' },
-        { code: 'TEX-1004', name: 'Sohel Mia', designation: 'Knitting Technician', section: 'KNITTING', grade: 'G3', basic: 7200, joinDate: '2023-02-20', blood: 'AB+' },
-        { code: 'TEX-1005', name: 'Taslima Khatun', designation: 'Quality Finishing Lead', section: 'FINISHING', grade: 'G2', basic: 8000, joinDate: '2020-09-12', blood: 'O-' },
+        { code: 'TEX-1001', biometricId: '1145', name: 'Salma Akter', designation: 'Senior Sewing Operator', section: 'SEWING', grade: 'G3', basic: 7800, joinDate: '2022-03-10', blood: 'O+', paymentType: 'MFS', walletNumber: '01711001001', location: 'Tongi, Gazipur, Dhaka' },
+        { code: 'TEX-1002', biometricId: '1146', name: 'Rashedul Islam', designation: 'Junior Sewing Operator', section: 'SEWING', grade: 'G4', basic: 6700, joinDate: '2024-01-15', blood: 'B+', paymentType: 'MFS', walletNumber: '01711001002', location: 'Gazipur Sadar, Gazipur, Dhaka' },
+        { code: 'TEX-1003', biometricId: '1147', name: 'Momena Begum', designation: 'Master Cutting Operator', section: 'CUTTING', grade: 'G2', basic: 8400, joinDate: '2021-06-01', blood: 'A+', paymentType: 'BANK', bankAccountNumber: '105-204-0041103', location: 'Savar, Dhaka' },
+        { code: 'TEX-1004', biometricId: '1148', name: 'Sohel Mia', designation: 'Knitting Technician', section: 'KNITTING', grade: 'G3', basic: 7200, joinDate: '2023-02-20', blood: 'AB+', paymentType: 'CASH', location: 'Bhaluka, Mymensingh' },
+        { code: 'TEX-1005', biometricId: '1149', name: 'Taslima Khatun', designation: 'Quality Finishing Lead', section: 'FINISHING', grade: 'G2', basic: 8000, joinDate: '2020-09-12', blood: 'O-', paymentType: 'BANK', bankAccountNumber: '105-204-0041105', location: 'Fatullah, Narayanganj, Dhaka' },
       ],
       hrIssuedForms: [
         { ref: 'HRF-2026-001', date: '2026-04-15', emp: 'Salma Akter (TEX-1001)', type: 'Salary Certificate', status: 'APPROVED' },
@@ -1442,18 +1443,54 @@
           </div>
 
           <div class="glass-card" style="padding:18px;background:#fff">
-            <div style="font-size:14px;font-weight:700">Ledger</div>
-            <div style="font-size:12px;color:var(--muted)">Employee ledger transactions</div>
-            <div style="margin-top:12px;font-size:12px;color:var(--muted)">Coming soon</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <div>
+                <div style="font-size:14px;font-weight:700">Employee Ledger</div>
+                <div style="font-size:12px;color:var(--muted)">Salary accruals, disbursements &amp; running balance (${escapeHtml(e.paymentType || 'CASH')} channel)</div>
+              </div>
+              <span class="badge badge-blue">${escapeHtml(e.paymentType === 'BANK' ? ('Bank: ' + (e.bankAccountNumber || 'Configured')) : e.paymentType === 'MFS' ? ('MFS: ' + (e.walletNumber || 'Configured')) : 'Cash Counter')}</span>
+            </div>
+            <div class="table-wrap" style="margin-top:12px">
+              <table>
+                <thead><tr><th>Date</th><th>Reference</th><th>Description</th><th class="num">Debit (BDT)</th><th class="num">Credit (BDT)</th><th class="num">Balance (BDT)</th></tr></thead>
+                <tbody>
+                  <tr><td>2026-03-31</td><td><strong>PAY-2026-03-${escapeHtml(e.code.slice(-4))}</strong></td><td>Monthly Salary Accrual (BD RMG 2023)</td><td class="num">—</td><td class="num" style="color:var(--green)">${fmtBdt(grossBdt)}</td><td class="num"><strong>${fmtBdt(grossBdt)}</strong></td></tr>
+                  <tr><td>2026-04-05</td><td><strong>DISB-2026-04-${escapeHtml(e.code.slice(-4))}</strong></td><td>March 2026 Salary Disbursement (${escapeHtml(e.paymentType || 'CASH')})</td><td class="num" style="color:var(--red)">${fmtBdt(grossBdt)}</td><td class="num">—</td><td class="num"><strong>BDT 0.00</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div class="glass-card" style="padding:18px;background:#fff">
             <div style="font-size:14px;font-weight:700">Payroll History</div>
-            <div style="font-size:12px;color:var(--muted)">Historical payroll records</div>
-            <div style="margin-top:12px;font-size:12px;color:var(--muted)">Coming soon</div>
+            <div style="font-size:12px;color:var(--muted)">Historical monthly salary sheets (BD RMG 2023 statutory OT &amp; attendance bonus)</div>
+            <div class="table-wrap" style="margin-top:12px">
+              <table>
+                <thead><tr><th>Month</th><th class="num">Gross (BDT)</th><th class="num">OT Pay (14h)</th><th class="num">Att. Bonus</th><th class="num">Net Paid</th><th>Channel</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${['2026-03','2026-02','2026-01'].map(m => {
+                    const ot = Math.round((e.basic / 208) * 2 * 14);
+                    const netPaid = grossBdt + ot + 1000;
+                    return `<tr><td><strong>${m}</strong></td><td class="num">${fmtBdt(grossBdt)}</td><td class="num">${fmtBdt(ot)}</td><td class="num" style="color:var(--green)">BDT 1,000.00</td><td class="num"><strong>${fmtBdt(netPaid)}</strong></td><td>${escapeHtml(e.paymentType || 'CASH')}</td><td><span class="badge badge-green">POSTED</span></td></tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       `;
+    }
+
+    function advancePreviewPayrollRun() {
+      if (state.role === 'AUDITOR') { showToast('RBAC Guard: Auditor role is read-only.', 'error'); return; }
+      const seq = ['DRAFT', 'CHECKED', 'APPROVED', 'POSTED'];
+      const i = seq.indexOf(state.payrollRunStatus);
+      if (i < seq.length - 1) {
+        const next = seq[i + 1];
+        state.payrollRunStatus = next;
+        showToast('Payroll Run 2026-04 transitioned to ' + next + ' (audit logged).', 'success');
+        render();
+      }
     }
 
     function renderHrmWorkspace() {
@@ -1478,6 +1515,18 @@
       const emp = state.employees.find(e => e.code === state.hrFormDraft.employeeCode) || state.employees[0];
       const formTitle = HR_FORM_TEMPLATES[state.hrFormDraft.formType];
 
+      const disbTotals = state.employees.reduce((acc, e) => {
+        const g = Math.round(e.basic + e.basic * 0.5 + 750 + 450 + 1250);
+        const ot = Math.round((e.basic / 208) * 2 * 12);
+        const n = g + ot + 1000;
+        const ch = e.paymentType || 'CASH';
+        if (ch === 'BANK') acc.bank += n;
+        else if (ch === 'MFS') acc.mfs += n;
+        else acc.cash += n;
+        acc.total += n;
+        return acc;
+      }, { bank: 0, mfs: 0, cash: 0, total: 0 });
+
       return `
         <div class="glass-card" style="margin-bottom:16px">
           <div class="window-header">
@@ -1491,16 +1540,16 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th>Emp Code</th><th>Full Name</th><th>Designation</th><th>Section</th><th>Grade</th><th class="num">Basic (BDT)</th><th class="num">2023 Gross (BDT)</th><th>View</th></tr>
+                  <tr><th>Emp Code</th><th>Full Name</th><th>Designation</th><th>Section</th><th>Bio ID &amp; Payment</th><th class="num">Basic (BDT)</th><th class="num">2023 Gross (BDT)</th><th>View</th></tr>
                 </thead>
                 <tbody>
                   ${state.employees.map(e => `
                     <tr>
                       <td><strong>${escapeHtml(e.code)}</strong></td>
-                      <td>${escapeHtml(e.name)}</td>
+                      <td>${escapeHtml(e.name)}<div style="font-size:10px;color:var(--muted)">${escapeHtml(e.location || 'Gazipur, Dhaka')}</div></td>
                       <td>${escapeHtml(e.designation)}</td>
                       <td><span class="badge badge-blue">${escapeHtml(e.section)}</span></td>
-                      <td>${escapeHtml(e.grade)}</td>
+                      <td><strong>Bio #${escapeHtml(e.biometricId || '1150')}</strong><div style="font-size:10px;color:var(--muted)">${escapeHtml(e.paymentType || 'CASH')} ${escapeHtml(e.bankAccountNumber || e.walletNumber || '')}</div></td>
                       <td class="num">${fmtBdt(e.basic)}</td>
                       <td class="num"><strong>${fmtBdt(Math.round(e.basic + e.basic * 0.5 + 750 + 450 + 1250))}</strong></td>
                       <td><button class="btn btn-secondary btn-sm" style="color:var(--blue)" onclick="state.selectedEmpDetailCode='${e.code}';render()">View</button></td>
@@ -1509,6 +1558,25 @@
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="margin-bottom:16px">
+          <div class="window-header">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="traffic-lights"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+              <div style="font-size:14px;font-weight:700">Monthly Batch Payroll Run &amp; Bank / MFS Disbursement — 2026-04</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="badge ${state.payrollRunStatus==='POSTED'?'badge-green':'badge-blue'}">${state.payrollRunStatus}</span>
+              ${state.payrollRunStatus !== 'POSTED' ? `<button class="btn btn-primary btn-sm" onclick="advancePreviewPayrollRun()">Advance Maker-Checker →</button>` : ''}
+            </div>
+          </div>
+          <div style="padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+            <div style="padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff"><div style="font-size:11px;color:var(--muted);font-weight:600">Bank Transfer (EFT)</div><div style="font-size:17px;font-weight:700;margin-top:4px">${fmtBdt(disbTotals.bank)}</div></div>
+            <div style="padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff"><div style="font-size:11px;color:var(--muted);font-weight:600">MFS (bKash / Nagad)</div><div style="font-size:17px;font-weight:700;margin-top:4px;color:var(--green)">${fmtBdt(disbTotals.mfs)}</div></div>
+            <div style="padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff"><div style="font-size:11px;color:var(--muted);font-weight:600">Cash Counter</div><div style="font-size:17px;font-weight:700;margin-top:4px;color:var(--amber)">${fmtBdt(disbTotals.cash)}</div></div>
+            <div style="padding:12px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff"><div style="font-size:11px;color:var(--blue);font-weight:700">Total Net Payable (${state.employees.length})</div><div style="font-size:17px;font-weight:800;margin-top:4px;color:var(--blue)">${fmtBdt(disbTotals.total)}</div></div>
           </div>
         </div>
         <div class="grid-2">

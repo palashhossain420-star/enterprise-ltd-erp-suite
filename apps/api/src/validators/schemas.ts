@@ -57,6 +57,7 @@ export const payrollCalculateSchema = z.object({
 export const createEmployeeSchema = z.object({
   company_id: z.string().min(1),
   employee_code: z.string().min(3).max(40),
+  biometric_device_id: z.string().max(32).optional(),
   full_name: z.string().min(2).max(140),
   designation: z.string().min(2).max(100),
   department: z.string().min(2).max(80),
@@ -67,7 +68,48 @@ export const createEmployeeSchema = z.object({
   blood_group: z.string().max(8).default('O+'),
   phone: z.string().max(32).default('+8801700000000'),
   email: z.string().email(),
+  assigned_shift: z.string().max(80).optional(),
+  payment_type: z.enum(['CASH', 'BANK', 'MFS']).default('CASH'),
+  bank_account_no: z.string().max(64).nullable().optional(),
+  wallet_number: z.string().max(32).nullable().optional(),
+  division: z.string().max(64).nullable().optional(),
+  district: z.string().max(64).nullable().optional(),
+  upazila_thana: z.string().max(80).nullable().optional(),
+  post_office: z.string().max(80).nullable().optional(),
+  union_ward: z.string().max(80).nullable().optional(),
+  village: z.string().max(120).nullable().optional(),
+  street_address: z.string().max(240).nullable().optional(),
+  emergency_contact_name: z.string().max(120).nullable().optional(),
+  nominee_name: z.string().max(120).nullable().optional(),
   basic_salary_bdt: z.number().min(4100),
+});
+
+export const updateEmployeeSchema = z.object({
+  full_name: z.string().min(2).max(140).optional(),
+  designation: z.string().min(2).max(100).optional(),
+  department: z.string().min(2).max(80).optional(),
+  production_section: z.string().nullable().optional(),
+  grade_code: z.string().optional(),
+  nid_number: z.string().min(6).max(40).optional(),
+  blood_group: z.string().max(8).optional(),
+  phone: z.string().max(32).optional(),
+  email: z.string().email().optional(),
+  biometric_device_id: z.string().max(32).optional(),
+  assigned_shift: z.string().max(80).optional(),
+  payment_type: z.enum(['CASH', 'BANK', 'MFS']).optional(),
+  bank_account_no: z.string().max(64).nullable().optional(),
+  wallet_number: z.string().max(32).nullable().optional(),
+  division: z.string().max(64).nullable().optional(),
+  district: z.string().max(64).nullable().optional(),
+  upazila_thana: z.string().max(80).nullable().optional(),
+  post_office: z.string().max(80).nullable().optional(),
+  union_ward: z.string().max(80).nullable().optional(),
+  village: z.string().max(120).nullable().optional(),
+  street_address: z.string().max(240).nullable().optional(),
+  emergency_contact_name: z.string().max(120).nullable().optional(),
+  nominee_name: z.string().max(120).nullable().optional(),
+  basic_salary_bdt: z.number().min(4100).optional(),
+  employment_status: z.enum(['ACTIVE', 'ON_LEAVE', 'SUSPENDED', 'RESIGNED', 'TERMINATED']).optional(),
 });
 
 export const createHrFormSchema = z.object({
@@ -86,6 +128,21 @@ export const createHrFormSchema = z.object({
   subject: z.string().min(3).max(200),
   body_content: z.string().min(10),
   effective_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+export const attendancePunchSchema = z.object({
+  identifier: z.string().min(2).max(64),
+  attendance_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  scan_source: z.enum(['HID_BARCODE', 'BIOMETRIC', 'MANUAL']).default('HID_BARCODE'),
+  ot_hours: z.number().min(0).max(16).default(0),
+  remarks: z.string().max(240).nullable().optional(),
+});
+
+export const createPayrollRunSchema = z.object({
+  company_id: z.string().min(1),
+  payroll_month: z.string().regex(/^\d{4}-\d{2}$/, 'Use YYYY-MM payroll month format.'),
+  policy_code: z.enum(['BD_RMG_2023', 'BD_RMG_2018']).default('BD_RMG_2023'),
+  default_ot_hours: z.number().min(0).max(200).default(12),
 });
 
 export const createProductionHourlySchema = z.object({
@@ -146,4 +203,32 @@ export const createAttachmentSchema = z.object({
   file_url: z.string().min(1),
   mime_type: z.string().min(3).max(120),
   file_size_bytes: z.number().int().min(0).max(25 * 1024 * 1024),
+});
+
+export const createPosTransferSchema = z.object({
+  company_id: z.string().min(1),
+  sku_id: z.string().min(1),
+  from_warehouse: z.enum(['WH-BULK', 'SR-RETAIL']).default('WH-BULK'),
+  to_warehouse: z.enum(['WH-BULK', 'SR-RETAIL']).default('SR-RETAIL'),
+  quantity: z.number().int().positive(),
+});
+
+export const createPosSaleSchema = z.object({
+  company_id: z.string().min(1),
+  sale_mode: z.enum(['RETAIL', 'WHOLESALE']).default('RETAIL'),
+  customer_name: z.string().min(2).max(140).default('Walk-in Customer'),
+  customer_phone: z.string().max(32).nullable().optional(),
+  payment_method: z.enum(['CASH', 'CARD', 'MFS', 'BANK']).default('CASH'),
+  items: z
+    .array(
+      z.object({
+        sku_id: z.string().min(1),
+        quantity: z.number().int().positive(),
+      })
+    )
+    .min(1, 'At least one item is required for a POS sale.'),
+});
+
+export const createPosReturnSchema = z.object({
+  reason: z.string().min(3).max(240).default('Customer return / Mushak 6.7 Credit Note'),
 });

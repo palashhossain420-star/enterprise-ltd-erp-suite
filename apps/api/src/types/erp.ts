@@ -179,6 +179,7 @@ export interface EmployeeRecord {
   company_id: string;
   employee_code: string;
   barcode_uid: string;
+  biometric_device_id?: string;
   full_name: string;
   designation: string;
   department: string;
@@ -189,6 +190,19 @@ export interface EmployeeRecord {
   blood_group: string;
   phone: string;
   email: string;
+  assigned_shift?: string;
+  payment_type?: 'CASH' | 'BANK' | 'MFS';
+  bank_account_no?: string | null;
+  wallet_number?: string | null;
+  division?: string | null;
+  district?: string | null;
+  upazila_thana?: string | null;
+  post_office?: string | null;
+  union_ward?: string | null;
+  village?: string | null;
+  street_address?: string | null;
+  emergency_contact_name?: string | null;
+  nominee_name?: string | null;
   basic_salary_bdt: number;
   house_rent_bdt: number;
   medical_allowance_bdt: number;
@@ -211,6 +225,41 @@ export interface HrIssuedForm {
   effective_date: string;
   status: ApprovalStatus;
   issued_by: string | null;
+  created_at: string;
+}
+
+export interface AttendanceLogRecord {
+  id: string;
+  company_id: string;
+  employee_id: string;
+  employee_code: string;
+  employee_name: string;
+  biometric_device_id: string | null;
+  attendance_date: string;
+  status: 'PRESENT' | 'ABSENT' | 'LEAVE' | 'INACTIVE';
+  check_in_at: string;
+  ot_hours: number;
+  scan_source: 'HID_BARCODE' | 'BIOMETRIC' | 'MANUAL';
+  remarks: string | null;
+}
+
+export interface PayrollRunRecord {
+  id: string;
+  company_id: string;
+  run_code: string;
+  payroll_month: string;
+  policy_code: 'BD_RMG_2023' | 'BD_RMG_2018';
+  total_employees: number;
+  total_gross_bdt: number;
+  total_ot_bdt: number;
+  total_bonus_bdt: number;
+  total_net_payable_bdt: number;
+  total_bank_bdt: number;
+  total_mfs_bdt: number;
+  total_cash_bdt: number;
+  status: ApprovalStatus;
+  gl_voucher_no: string | null;
+  created_by: string | null;
   created_at: string;
 }
 
@@ -323,5 +372,65 @@ export interface AuditLogEntry {
   action: string;
   old_data: unknown;
   new_data: unknown;
+  created_at: string;
+}
+
+export interface PosProductSku {
+  id: string;
+  company_id: string;
+  sku_code: string;
+  barcode_uid: string;
+  product_name: string;
+  category: string;
+  size_label: string;
+  color_label: string;
+  retail_price_bdt: number;
+  wholesale_price_bdt: number;
+  vat_rate_pct: number;
+  wh_bulk_qty: number;
+  sr_retail_qty: number;
+}
+
+export interface PosStockTransfer {
+  id: string;
+  company_id: string;
+  transfer_no: string;
+  sku_id: string;
+  sku_code: string;
+  product_name: string;
+  from_warehouse: 'WH-BULK' | 'SR-RETAIL';
+  to_warehouse: 'WH-BULK' | 'SR-RETAIL';
+  quantity: number;
+  transferred_by: string | null;
+  created_at: string;
+}
+
+export interface PosSaleItem {
+  sku_id: string;
+  sku_code: string;
+  product_name: string;
+  quantity: number;
+  unit_price_bdt: number;
+  line_total_bdt: number;
+}
+
+export interface PosSaleRecord {
+  id: string;
+  company_id: string;
+  invoice_no: string;
+  mushak_form: 'MUSHAK_6_3' | 'MUSHAK_6_7';
+  sale_mode: 'RETAIL' | 'WHOLESALE';
+  warehouse_source: 'SR-RETAIL' | 'WH-BULK';
+  customer_name: string;
+  customer_phone: string | null;
+  payment_method: 'CASH' | 'CARD' | 'MFS' | 'BANK';
+  subtotal_bdt: number;
+  vat_bdt: number;
+  grand_total_bdt: number;
+  status: 'COMPLETED' | 'RETURNED';
+  gl_voucher_no: string;
+  return_credit_note_no: string | null;
+  items: PosSaleItem[];
+  created_by: string | null;
   created_at: string;
 }

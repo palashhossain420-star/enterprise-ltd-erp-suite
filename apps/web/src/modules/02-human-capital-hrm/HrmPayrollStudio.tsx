@@ -1,16 +1,18 @@
-import { Printer, ScanBarcode, UserPlus } from 'lucide-react';
+import { CheckCircle2, Download, Landmark, Printer, ScanBarcode, Smartphone, UserPlus, Wallet } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { ClientAttachment } from '../../components/AttachmentDrawerModal';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { GlassCard } from '../../components/GlassCard';
 import { useErp } from '../../store/ErpContext';
 import { formatBdt } from '../../utils/currency';
+import { exportRowsToCsv } from '../../utils/csvExport';
 import { useHidBarcodeScanner } from '../../utils/hidScanner';
 import { BD_RMG_POLICIES, computeBdPayroll } from '../../utils/payroll';
 import { EmployeeDetailRecord, EmployeeDetailsView } from './EmployeeDetailsView';
 import { EnrollEmployeeModal } from './EnrollEmployeeModal';
 
-type HrmTab = 'DIRECTORY' | 'PAYROLL' | 'HR_FORMS';
+type HrmTab = 'DIRECTORY' | 'PAYROLL' | 'DISBURSEMENT' | 'HR_FORMS';
+type PayrollRunStatus = 'DRAFT' | 'CHECKED' | 'APPROVED' | 'POSTED';
 
 const HR_FORM_TYPES = [
   { key: 'WARNING_LETTER', label: 'Warning Letter' },
@@ -28,17 +30,161 @@ interface EmployeeRow extends EmployeeDetailRecord {
 }
 
 const INITIAL_EMPLOYEES: EmployeeRow[] = [
-  { id: 'emp-1', code: 'TEX-1001', barcodeUid: 'HID-TEX-1001', biometricDeviceId: '1145', companyCode: 'ENT-TEX', name: 'Salma Akter', designation: 'Senior Sewing Operator', department: 'Production', section: 'SEWING', grade: 'G3', joinDate: '2022-03-10', bloodGroup: 'O+', phone: '+8801711001001', basicBdt: 7800, grossBdt: 14150, status: 'ACTIVE' },
-  { id: 'emp-2', code: 'TEX-1002', barcodeUid: 'HID-TEX-1002', biometricDeviceId: '1146', companyCode: 'ENT-TEX', name: 'Rashedul Islam', designation: 'Junior Sewing Operator', department: 'Production', section: 'SEWING', grade: 'G4', joinDate: '2024-01-15', bloodGroup: 'B+', phone: '+8801711001002', basicBdt: 6700, grossBdt: 12500, status: 'ACTIVE' },
-  { id: 'emp-3', code: 'TEX-1003', barcodeUid: 'HID-TEX-1003', biometricDeviceId: '1147', companyCode: 'ENT-TEX', name: 'Momena Begum', designation: 'Master Cutting Operator', department: 'Production', section: 'CUTTING', grade: 'G2', joinDate: '2021-06-01', bloodGroup: 'A+', phone: '+8801711001003', basicBdt: 8400, grossBdt: 15050, status: 'ACTIVE' },
-  { id: 'emp-4', code: 'TEX-1004', barcodeUid: 'HID-TEX-1004', biometricDeviceId: '1148', companyCode: 'ENT-TEX', name: 'Sohel Mia', designation: 'Knitting Technician', department: 'Production', section: 'KNITTING', grade: 'G3', joinDate: '2023-02-20', bloodGroup: 'AB+', phone: '+8801711001004', basicBdt: 7200, grossBdt: 13250, status: 'ACTIVE' },
-  { id: 'emp-5', code: 'TEX-1005', barcodeUid: 'HID-TEX-1005', biometricDeviceId: '1149', companyCode: 'ENT-TEX', name: 'Taslima Khatun', designation: 'Quality Finishing Lead', department: 'Production', section: 'FINISHING', grade: 'G2', joinDate: '2020-09-12', bloodGroup: 'O-', phone: '+8801711001005', basicBdt: 8000, grossBdt: 14450, status: 'ACTIVE' },
-  { id: 'emp-6', code: 'STL-2001', barcodeUid: 'HID-STL-2001', biometricDeviceId: '1150', companyCode: 'ENT-STL', name: 'Jahangir Alam', designation: 'Furnace Shift Engineer', department: 'Smelting', section: 'PLANT', grade: 'E2', joinDate: '2021-11-05', bloodGroup: 'A-', phone: '+8801711002001', basicBdt: 24000, grossBdt: 40500, status: 'ACTIVE' },
+  {
+    id: 'emp-1',
+    code: 'TEX-1001',
+    barcodeUid: 'HID-TEX-1001',
+    biometricDeviceId: '1145',
+    companyCode: 'ENT-TEX',
+    name: 'Salma Akter',
+    designation: 'Senior Sewing Operator',
+    department: 'Production',
+    section: 'SEWING',
+    grade: 'G3',
+    joinDate: '2022-03-10',
+    bloodGroup: 'O+',
+    phone: '+8801711001001',
+    basicBdt: 7800,
+    grossBdt: 14150,
+    status: 'ACTIVE',
+    paymentType: 'MFS',
+    walletNumber: '01711001001',
+    division: 'Dhaka',
+    district: 'Gazipur',
+    upazilaThana: 'Tongi',
+    location: 'Tongi, Gazipur, Dhaka',
+    dailyStatus: 'Present · 08:02',
+  },
+  {
+    id: 'emp-2',
+    code: 'TEX-1002',
+    barcodeUid: 'HID-TEX-1002',
+    biometricDeviceId: '1146',
+    companyCode: 'ENT-TEX',
+    name: 'Rashedul Islam',
+    designation: 'Junior Sewing Operator',
+    department: 'Production',
+    section: 'SEWING',
+    grade: 'G4',
+    joinDate: '2024-01-15',
+    bloodGroup: 'B+',
+    phone: '+8801711001002',
+    basicBdt: 6700,
+    grossBdt: 12500,
+    status: 'ACTIVE',
+    paymentType: 'MFS',
+    walletNumber: '01711001002',
+    division: 'Dhaka',
+    district: 'Gazipur',
+    upazilaThana: 'Gazipur Sadar',
+    location: 'Gazipur Sadar, Gazipur, Dhaka',
+    dailyStatus: 'Present · 08:05',
+  },
+  {
+    id: 'emp-3',
+    code: 'TEX-1003',
+    barcodeUid: 'HID-TEX-1003',
+    biometricDeviceId: '1147',
+    companyCode: 'ENT-TEX',
+    name: 'Momena Begum',
+    designation: 'Master Cutting Operator',
+    department: 'Production',
+    section: 'CUTTING',
+    grade: 'G2',
+    joinDate: '2021-06-01',
+    bloodGroup: 'A+',
+    phone: '+8801711001003',
+    basicBdt: 8400,
+    grossBdt: 15050,
+    status: 'ACTIVE',
+    paymentType: 'BANK',
+    bankAccountNumber: '105-204-0041103',
+    division: 'Dhaka',
+    district: 'Dhaka',
+    upazilaThana: 'Savar',
+    location: 'Savar, Dhaka',
+    dailyStatus: 'Present · 07:58',
+  },
+  {
+    id: 'emp-4',
+    code: 'TEX-1004',
+    barcodeUid: 'HID-TEX-1004',
+    biometricDeviceId: '1148',
+    companyCode: 'ENT-TEX',
+    name: 'Sohel Mia',
+    designation: 'Knitting Technician',
+    department: 'Production',
+    section: 'KNITTING',
+    grade: 'G3',
+    joinDate: '2023-02-20',
+    bloodGroup: 'AB+',
+    phone: '+8801711001004',
+    basicBdt: 7200,
+    grossBdt: 13250,
+    status: 'ACTIVE',
+    paymentType: 'CASH',
+    division: 'Mymensingh',
+    district: 'Mymensingh',
+    upazilaThana: 'Bhaluka',
+    location: 'Bhaluka, Mymensingh',
+    dailyStatus: 'Present · 08:10',
+  },
+  {
+    id: 'emp-5',
+    code: 'TEX-1005',
+    barcodeUid: 'HID-TEX-1005',
+    biometricDeviceId: '1149',
+    companyCode: 'ENT-TEX',
+    name: 'Taslima Khatun',
+    designation: 'Quality Finishing Lead',
+    department: 'Production',
+    section: 'FINISHING',
+    grade: 'G2',
+    joinDate: '2020-09-12',
+    bloodGroup: 'O-',
+    phone: '+8801711001005',
+    basicBdt: 8000,
+    grossBdt: 14450,
+    status: 'ACTIVE',
+    paymentType: 'BANK',
+    bankAccountNumber: '105-204-0041105',
+    division: 'Dhaka',
+    district: 'Narayanganj',
+    upazilaThana: 'Fatullah',
+    location: 'Fatullah, Narayanganj, Dhaka',
+    dailyStatus: 'Present · 08:01',
+  },
+  {
+    id: 'emp-6',
+    code: 'STL-2001',
+    barcodeUid: 'HID-STL-2001',
+    biometricDeviceId: '1150',
+    companyCode: 'ENT-STL',
+    name: 'Jahangir Alam',
+    designation: 'Furnace Shift Engineer',
+    department: 'Smelting',
+    section: 'PLANT',
+    grade: 'E2',
+    joinDate: '2021-11-05',
+    bloodGroup: 'A-',
+    phone: '+8801711002001',
+    basicBdt: 24000,
+    grossBdt: 40500,
+    status: 'ACTIVE',
+    paymentType: 'BANK',
+    bankAccountNumber: '201-880-0092001',
+    division: 'Chattogram',
+    district: 'Chattogram',
+    upazilaThana: 'Sitakunda',
+    location: 'Sitakunda, Chattogram',
+    dailyStatus: 'Present · 07:55',
+  },
 ];
 
 function resolveInitialTab(submodule?: string): HrmTab {
   if (!submodule) return 'DIRECTORY';
   const s = submodule.toLowerCase();
+  if (s.includes('disburse') || s.includes('bank') || s.includes('sheet')) return 'DISBURSEMENT';
   if (s.includes('payroll') || s.includes('policy')) return 'PAYROLL';
   if (s.includes('form') || s.includes('letter')) return 'HR_FORMS';
   return 'DIRECTORY';
@@ -54,6 +200,19 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
   const [viewEmp, setViewEmp] = useState<EmployeeRow | null>(null);
   const [addEmpOpen, setAddEmpOpen] = useState(false);
   const [lastScannedBadge, setLastScannedBadge] = useState<string | null>(null);
+
+  // Batch Payroll Run & Bank/MFS Disbursement State
+  const [payrollMonth, setPayrollMonth] = useState('2026-04');
+  const [channelFilter, setChannelFilter] = useState<'ALL' | 'BANK' | 'MFS' | 'CASH'>('ALL');
+  const [runStatus, setRunStatus] = useState<PayrollRunStatus>('DRAFT');
+  const [otHoursByEmp, setOtHoursByEmp] = useState<Record<string, number>>({
+    'emp-1': 16,
+    'emp-2': 12,
+    'emp-3': 10,
+    'emp-4': 14,
+    'emp-5': 8,
+    'emp-6': 0,
+  });
 
   // Auto-generated next Employee Code & next Biometric Device ID (e.g., last 1150 -> next 1151)
   const nextEmployeeCode = useMemo(() => {
@@ -95,11 +254,20 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
   useHidBarcodeScanner(activeTab === 'DIRECTORY', (barcode) => {
     setLastScannedBadge(barcode);
     const found = employees.find(
-      (e) => e.barcodeUid.toLowerCase() === barcode.toLowerCase() || e.code.toLowerCase() === barcode.toLowerCase()
+      (e) =>
+        e.barcodeUid.toLowerCase() === barcode.toLowerCase() ||
+        e.code.toLowerCase() === barcode.toLowerCase() ||
+        (e.biometricDeviceId && e.biometricDeviceId === barcode)
     );
+    if (found) {
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      setEmployees((prev) =>
+        prev.map((e) => (e.id === found.id ? { ...e, dailyStatus: `Present · ${nowTime}` } : e))
+      );
+    }
     showToast(
       found
-        ? `Attendance Punch Recorded: ${found.name} (${found.code})`
+        ? `Attendance Punch Recorded: ${found.name} (${found.code} · Bio #${found.biometricDeviceId || '—'})`
         : `HID Badge Scanned: ${barcode}`,
       'success'
     );
@@ -238,6 +406,31 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
       csvValue: (r) => `${r.companyCode} / ${r.section}`,
     },
     {
+      key: 'biometricDeviceId',
+      header: 'Bio ID & Payment',
+      sortable: true,
+      render: (r) => (
+        <div className="text-xs">
+          <div className="font-mono font-semibold text-[#1d1d1f]">
+            Bio #{r.biometricDeviceId || '—'}
+          </div>
+          <div className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-500">
+            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">
+              {r.paymentType || 'CASH'}
+            </span>
+            <span className="truncate font-mono">
+              {r.paymentType === 'BANK'
+                ? r.bankAccountNumber || 'Bank'
+                : r.paymentType === 'MFS'
+                  ? r.walletNumber || 'MFS'
+                  : 'Counter'}
+            </span>
+          </div>
+        </div>
+      ),
+      csvValue: (r) => `${r.biometricDeviceId || ''} / ${r.paymentType || 'CASH'}`,
+    },
+    {
       key: 'basicBdt',
       header: 'Basic (BDT)',
       align: 'right',
@@ -262,17 +455,128 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
       header: 'Status',
       sortable: true,
       render: (r) => (
-        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-          {r.status}
-        </span>
+        <div>
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              r.status === 'ACTIVE'
+                ? 'bg-emerald-50 text-emerald-700'
+                : r.status === 'ON_LEAVE'
+                  ? 'bg-amber-50 text-amber-700'
+                  : 'bg-rose-50 text-rose-700'
+            }`}
+          >
+            {r.status}
+          </span>
+          {r.dailyStatus && (
+            <div className="mt-0.5 text-[10px] text-slate-400">{r.dailyStatus}</div>
+          )}
+        </div>
       ),
       csvValue: (r) => r.status,
     },
   ];
 
+  // Batch Monthly Payroll & Bank/MFS Disbursement rows
+  const disbursementRows = useMemo(() => {
+    const activeList = scopedEmployees.filter((e) => {
+      const ch = e.paymentType || 'CASH';
+      return channelFilter === 'ALL' ? true : ch === channelFilter;
+    });
+    return activeList.map((emp) => {
+      const empOtHours = otHoursByEmp[emp.id] ?? 0;
+      const calc = computeBdPayroll({
+        policy,
+        basicOverride: emp.basicBdt,
+        otHours: empOtHours,
+        includeHouseRent: true,
+        includeMedical: true,
+        includeConveyance: true,
+        includeFood: true,
+        includeAttendanceBonus: emp.status === 'ACTIVE',
+      });
+      const channel = emp.paymentType || 'CASH';
+      const accountOrWallet =
+        channel === 'BANK'
+          ? emp.bankAccountNumber || 'Pending Bank A/C'
+          : channel === 'MFS'
+            ? emp.walletNumber || emp.phone
+            : 'Factory Cash Counter';
+      return {
+        emp,
+        channel,
+        accountOrWallet,
+        otHours: empOtHours,
+        otPayBdt: calc.otPayBdt,
+        attendanceBonusBdt: calc.attendanceBonusBdt,
+        grossBdt: calc.grossBdt,
+        netPayableBdt: calc.netPayableBdt,
+      };
+    });
+  }, [scopedEmployees, channelFilter, otHoursByEmp, policy]);
+
+  const disbursementTotals = useMemo(() => {
+    return disbursementRows.reduce(
+      (acc, row) => {
+        acc.gross += row.grossBdt;
+        acc.otPay += row.otPayBdt;
+        acc.bonus += row.attendanceBonusBdt;
+        acc.net += row.netPayableBdt;
+        if (row.channel === 'BANK') acc.bank += row.netPayableBdt;
+        else if (row.channel === 'MFS') acc.mfs += row.netPayableBdt;
+        else acc.cash += row.netPayableBdt;
+        return acc;
+      },
+      { gross: 0, otPay: 0, bonus: 0, net: 0, bank: 0, mfs: 0, cash: 0 }
+    );
+  }, [disbursementRows]);
+
+  const handleAdvancePayrollRun = () => {
+    if (activeRole.code === 'AUDITOR') {
+      showToast('RBAC Guard: Auditor role cannot advance payroll runs.', 'error');
+      return;
+    }
+    const order: PayrollRunStatus[] = ['DRAFT', 'CHECKED', 'APPROVED', 'POSTED'];
+    const idx = order.indexOf(runStatus);
+    if (idx < order.length - 1) {
+      const next = order[idx + 1];
+      setRunStatus(next);
+      showToast(
+        `Payroll Run ${payrollMonth} transitioned ${runStatus} → ${next} (Maker-Checker audit logged).`,
+        'success'
+      );
+    }
+  };
+
+  const handleExportDisbursementCsv = () => {
+    exportRowsToCsv(
+      `payroll_disbursement_${payrollMonth}_${channelFilter.toLowerCase()}`,
+      disbursementRows,
+      [
+        { header: 'Payroll Month', accessor: () => payrollMonth },
+        { header: 'Run Status', accessor: () => runStatus },
+        { header: 'Employee Code', accessor: (r) => r.emp.code },
+        { header: 'Biometric ID', accessor: (r) => r.emp.biometricDeviceId || '' },
+        { header: 'Employee Name', accessor: (r) => r.emp.name },
+        { header: 'Entity', accessor: (r) => r.emp.companyCode },
+        { header: 'Payment Type', accessor: (r) => r.channel },
+        { header: 'Account / Wallet No', accessor: (r) => r.accountOrWallet },
+        { header: 'Gross (BDT)', accessor: (r) => r.grossBdt.toFixed(2) },
+        { header: 'OT Hours', accessor: (r) => r.otHours },
+        { header: 'OT Pay (BDT)', accessor: (r) => r.otPayBdt.toFixed(2) },
+        { header: 'Attendance Bonus (BDT)', accessor: (r) => r.attendanceBonusBdt.toFixed(2) },
+        { header: 'Net Payable (BDT)', accessor: (r) => r.netPayableBdt.toFixed(2) },
+      ]
+    );
+    showToast(
+      `Exported ${disbursementRows.length} payroll disbursement rows (${payrollMonth} · ${channelFilter}).`,
+      'success'
+    );
+  };
+
   if (viewEmp) {
     return (
       <EmployeeDetailsView
+        key={viewEmp.id}
         employee={viewEmp}
         onBack={() => setViewEmp(null)}
         onUpdateEmployee={(updated) => {
@@ -293,7 +597,8 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
           {(
             [
               { id: 'DIRECTORY', label: `Employee Directory & Entry (${scopedEmployees.length})` },
-              { id: 'PAYROLL', label: 'BD RMG 2023 Payroll Engine' },
+              { id: 'DISBURSEMENT', label: `Monthly Payroll Run & Bank/MFS Sheet` },
+              { id: 'PAYROLL', label: 'BD RMG 2023 Payroll Simulator' },
               { id: 'HR_FORMS', label: 'English HR Forms Studio (A4)' },
             ] as const
           ).map((t) => (
@@ -312,6 +617,226 @@ export const HrmPayrollStudio: React.FC<{ initialSubmodule?: string }> = ({
           ))}
         </div>
       </div>
+
+      {/* TAB 2: BATCH MONTHLY PAYROLL RUN & BANK/MFS DISBURSEMENT SHEET */}
+      {activeTab === 'DISBURSEMENT' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Bank Transfer Advice</span>
+                <Landmark className="h-4 w-4 text-[#0071e3]" />
+              </div>
+              <div className="mt-2 text-xl font-bold text-[#1d1d1f] tabular-nums">
+                {formatBdt(disbursementTotals.bank)}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-400">EFT / BEFTN salary batch</div>
+            </div>
+            <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>MFS Disbursement</span>
+                <Smartphone className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div className="mt-2 text-xl font-bold text-[#1d1d1f] tabular-nums">
+                {formatBdt(disbursementTotals.mfs)}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-400">bKash / Nagad / Rocket wallets</div>
+            </div>
+            <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Cash Counter Envelope</span>
+                <Wallet className="h-4 w-4 text-amber-600" />
+              </div>
+              <div className="mt-2 text-xl font-bold text-[#1d1d1f] tabular-nums">
+                {formatBdt(disbursementTotals.cash)}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-400">Factory pay desk cash sheet</div>
+            </div>
+            <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#0071e3]">
+                <span>Total Net Payable ({disbursementRows.length})</span>
+                <CheckCircle2 className="h-4 w-4 text-[#0071e3]" />
+              </div>
+              <div className="mt-2 text-xl font-bold text-[#0071e3] tabular-nums">
+                {formatBdt(disbursementTotals.net)}
+              </div>
+              <div className="mt-0.5 text-[11px] font-semibold text-slate-600">
+                Pipeline: {runStatus} · {policy.label}
+              </div>
+            </div>
+          </div>
+
+          <GlassCard
+            showTrafficLights
+            windowTitle={`Monthly Payroll Run & Bank/MFS Disbursement Sheet — ${payrollMonth}`}
+            headerRight={
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  runStatus === 'POSTED'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : runStatus === 'APPROVED'
+                      ? 'bg-blue-100 text-[#0071e3]'
+                      : runStatus === 'CHECKED'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {runStatus}
+              </span>
+            }
+          >
+            <div className="space-y-4 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="month"
+                    value={payrollMonth}
+                    onChange={(e) => {
+                      setPayrollMonth(e.target.value);
+                      setRunStatus('DRAFT');
+                    }}
+                    className="erp-input w-auto text-base sm:text-xs"
+                  />
+                  {(['ALL', 'BANK', 'MFS', 'CASH'] as const).map((ch) => (
+                    <button
+                      key={ch}
+                      type="button"
+                      onClick={() => setChannelFilter(ch)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                        channelFilter === ch
+                          ? 'bg-[#1d1d1f] text-white'
+                          : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {ch === 'ALL' ? 'All Channels' : ch}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportDisbursementCsv}
+                    className="erp-btn-secondary"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Export Bank/MFS CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      showToast(`Launching A4 Payroll Sheet for ${payrollMonth}`, 'info');
+                      window.print();
+                    }}
+                    className="erp-btn-secondary"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    Print Sheet
+                  </button>
+                  {runStatus !== 'POSTED' && (
+                    <button
+                      type="button"
+                      onClick={handleAdvancePayrollRun}
+                      className="erp-btn-primary"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {runStatus === 'DRAFT'
+                        ? 'Submit to Checked'
+                        : runStatus === 'CHECKED'
+                          ? 'Approve Payroll Run'
+                          : 'Post to GL & Disburse'}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="overflow-x-auto rounded-xl border border-slate-200/80">
+                <table className="w-full min-w-[820px] text-left text-xs">
+                  <thead className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-3.5 py-2.5">Employee</th>
+                      <th className="px-3.5 py-2.5">Channel &amp; Account / Wallet</th>
+                      <th className="px-3.5 py-2.5 text-right">Gross (BDT)</th>
+                      <th className="px-3.5 py-2.5 text-right">OT Hrs</th>
+                      <th className="px-3.5 py-2.5 text-right">OT Pay</th>
+                      <th className="px-3.5 py-2.5 text-right">Att. Bonus</th>
+                      <th className="px-3.5 py-2.5 text-right">Net Payable</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 bg-white">
+                    {disbursementRows.map((row) => (
+                      <tr key={row.emp.id} className="hover:bg-slate-50/60">
+                        <td className="px-3.5 py-2.5">
+                          <div className="font-semibold text-[#1d1d1f]">{row.emp.name}</div>
+                          <div className="font-mono text-[10px] text-slate-400">
+                            {row.emp.code} · Bio #{row.emp.biometricDeviceId || '—'}
+                          </div>
+                        </td>
+                        <td className="px-3.5 py-2.5">
+                          <span className="inline-flex rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
+                            {row.channel}
+                          </span>
+                          <div className="mt-0.5 font-mono text-[11px] text-slate-600">
+                            {row.accountOrWallet}
+                          </div>
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right tabular-nums">
+                          {formatBdt(row.grossBdt)}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right">
+                          <input
+                            type="number"
+                            min={0}
+                            max={200}
+                            disabled={runStatus === 'POSTED'}
+                            value={row.otHours}
+                            onChange={(e) =>
+                              setOtHoursByEmp((prev) => ({
+                                ...prev,
+                                [row.emp.id]: Math.max(0, Math.min(200, Number(e.target.value) || 0)),
+                              }))
+                            }
+                            className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-base font-semibold tabular-nums sm:text-xs"
+                          />
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right tabular-nums">
+                          {formatBdt(row.otPayBdt)}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right text-emerald-700 tabular-nums">
+                          {formatBdt(row.attendanceBonusBdt)}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-bold text-[#0071e3] tabular-nums">
+                          {formatBdt(row.netPayableBdt)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="border-t border-slate-200 bg-slate-50/80 font-bold text-[#1d1d1f]">
+                    <tr>
+                      <td className="px-3.5 py-2.5" colSpan={2}>
+                        Total ({disbursementRows.length} Employees)
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right tabular-nums">
+                        {formatBdt(disbursementTotals.gross)}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right tabular-nums">—</td>
+                      <td className="px-3.5 py-2.5 text-right tabular-nums">
+                        {formatBdt(disbursementTotals.otPay)}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right text-emerald-700 tabular-nums">
+                        {formatBdt(disbursementTotals.bonus)}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right text-[#0071e3] tabular-nums">
+                        {formatBdt(disbursementTotals.net)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </GlassCard>
+        </div>
+      )}
 
       {/* TAB 1: EMPLOYEE DIRECTORY & ENTRY */}
       {activeTab === 'DIRECTORY' && (
