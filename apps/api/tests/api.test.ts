@@ -194,4 +194,67 @@ describe('ENTERPRISE LTD. ERP API — Phase 2 Integration Suite', () => {
     assert.equal(audit.data.immutable, true);
     assert.ok(audit.data.count >= 5);
   });
+
+  it('supports HRM auto-next IDs, employee enrollment with Payment Type & Bangladesh Geo, PATCH update, and RBAC guard', async () => {
+    const nextIds = await request('/hrm/employees/next-ids?prefix=TEX', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(nextIds.status, 200);
+    assert.ok(String(nextIds.data.next_employee_code).startsWith('TEX-'));
+    assert.equal(nextIds.data.next_biometric_device_id, '1151');
+
+    const created = await request('/hrm/employees', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        company_id: '10000000-0000-0000-0000-000000000001',
+        employee_code: nextIds.data.next_employee_code,
+        full_name: 'Nusrat Jahan',
+        designation: 'Quality Inspector',
+        department: 'Quality Assurance',
+        production_section: 'FINISHING',
+        grade_code: 'G3',
+        join_date: '2026-04-20',
+        nid_number: '19984414240009911',
+        blood_group: 'A+',
+        phone: '+8801711998877',
+        email: 'nusrat.jahan@enterprise-ltd.com',
+        payment_type: 'MFS',
+        wallet_number: '01711998877',
+        division: 'Dhaka',
+        district: 'Gazipur',
+        upazila_thana: 'Tongi',
+        basic_salary_bdt: 7800,
+      }),
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.data.employee.biometric_device_id, '1151');
+    assert.equal(created.data.employee.payment_type, 'MFS');
+    assert.equal(created.data.employee.wallet_number, '01711998877');
+    assert.equal(created.data.employee.district, 'Gazipur');
+
+    // Update payment type from MFS -> BANK and verify wallet_number clears while bank_account_no persists
+    const updated = await request(`/hrm/employees/${created.data.employee.id}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        payment_type: 'BANK',
+        bank_account_no: '105-204-0088123',
+        employment_status: 'ON_LEAVE',
+      }),
+    });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.data.employee.payment_type, 'BANK');
+    assert.equal(updated.data.employee.bank_account_no, '105-204-0088123');
+    assert.equal(updated.data.employee.wallet_number, null);
+    assert.equal(updated.data.employee.employment_status, 'ON_LEAVE');
+
+    // Verify AUDITOR cannot PATCH employee
+    const blocked = await request(`/hrm/employees/${created.data.employee.id}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${auditorToken}` },
+      body: JSON.stringify({ designation: 'Unauthorized Edit' }),
+    });
+    assert.equal(blocked.status, 403);
+  });
 });

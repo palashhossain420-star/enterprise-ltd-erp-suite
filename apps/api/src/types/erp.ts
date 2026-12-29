@@ -179,6 +179,7 @@ export interface EmployeeRecord {
   company_id: string;
   employee_code: string;
   barcode_uid: string;
+  biometric_device_id?: string;
   full_name: string;
   designation: string;
   department: string;
@@ -189,6 +190,19 @@ export interface EmployeeRecord {
   blood_group: string;
   phone: string;
   email: string;
+  assigned_shift?: string;
+  payment_type?: 'CASH' | 'BANK' | 'MFS';
+  bank_account_no?: string | null;
+  wallet_number?: string | null;
+  division?: string | null;
+  district?: string | null;
+  upazila_thana?: string | null;
+  post_office?: string | null;
+  union_ward?: string | null;
+  village?: string | null;
+  street_address?: string | null;
+  emergency_contact_name?: string | null;
+  nominee_name?: string | null;
   basic_salary_bdt: number;
   house_rent_bdt: number;
   medical_allowance_bdt: number;
