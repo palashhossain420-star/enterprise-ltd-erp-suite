@@ -374,3 +374,63 @@ export interface AuditLogEntry {
   new_data: unknown;
   created_at: string;
 }
+
+export interface PosProductSku {
+  id: string;
+  company_id: string;
+  sku_code: string;
+  barcode_uid: string;
+  product_name: string;
+  category: string;
+  size_label: string;
+  color_label: string;
+  retail_price_bdt: number;
+  wholesale_price_bdt: number;
+  vat_rate_pct: number;
+  wh_bulk_qty: number;
+  sr_retail_qty: number;
+}
+
+export interface PosStockTransfer {
+  id: string;
+  company_id: string;
+  transfer_no: string;
+  sku_id: string;
+  sku_code: string;
+  product_name: string;
+  from_warehouse: 'WH-BULK' | 'SR-RETAIL';
+  to_warehouse: 'WH-BULK' | 'SR-RETAIL';
+  quantity: number;
+  transferred_by: string | null;
+  created_at: string;
+}
+
+export interface PosSaleItem {
+  sku_id: string;
+  sku_code: string;
+  product_name: string;
+  quantity: number;
+  unit_price_bdt: number;
+  line_total_bdt: number;
+}
+
+export interface PosSaleRecord {
+  id: string;
+  company_id: string;
+  invoice_no: string;
+  mushak_form: 'MUSHAK_6_3' | 'MUSHAK_6_7';
+  sale_mode: 'RETAIL' | 'WHOLESALE';
+  warehouse_source: 'SR-RETAIL' | 'WH-BULK';
+  customer_name: string;
+  customer_phone: string | null;
+  payment_method: 'CASH' | 'CARD' | 'MFS' | 'BANK';
+  subtotal_bdt: number;
+  vat_bdt: number;
+  grand_total_bdt: number;
+  status: 'COMPLETED' | 'RETURNED';
+  gl_voucher_no: string;
+  return_credit_note_no: string | null;
+  items: PosSaleItem[];
+  created_by: string | null;
+  created_at: string;
+}

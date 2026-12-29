@@ -15,6 +15,9 @@ import {
   HrIssuedForm,
   HrLabourPolicy,
   PayrollRunRecord,
+  PosProductSku,
+  PosSaleRecord,
+  PosStockTransfer,
   PrinterProfile,
   ProductionHourlyLog,
   ProductionSection,
@@ -47,6 +50,9 @@ export class ErpDatastore {
   public employees: EmployeeRecord[] = [];
   public attendanceLogs: AttendanceLogRecord[] = [];
   public payrollRuns: PayrollRunRecord[] = [];
+  public posProducts: PosProductSku[] = [];
+  public posTransfers: PosStockTransfer[] = [];
+  public posSales: PosSaleRecord[] = [];
   public hrForms: HrIssuedForm[] = [];
   public productionSections: ProductionSection[] = [];
   public productionStyles: ProductionStyle[] = [];
@@ -550,6 +556,13 @@ export class ErpDatastore {
         },
       ];
     });
+
+    this.posProducts = [
+      { id: '80000000-0000-0000-0000-000000000001', company_id: TEX_ID, sku_code: 'SKU-POLO-NVY-M', barcode_uid: '890100100101', product_name: 'Classic Pique Polo — Navy (M)', category: 'Knitwear', size_label: 'M', color_label: 'Navy', retail_price_bdt: 1250, wholesale_price_bdt: 820, vat_rate_pct: 7.5, wh_bulk_qty: 600, sr_retail_qty: 48 },
+      { id: '80000000-0000-0000-0000-000000000002', company_id: TEX_ID, sku_code: 'SKU-DENIM-IND-32', barcode_uid: '890100100102', product_name: 'Selvedge Tapered Denim — Indigo (32)', category: 'Denim', size_label: '32', color_label: 'Indigo', retail_price_bdt: 2450, wholesale_price_bdt: 1680, vat_rate_pct: 7.5, wh_bulk_qty: 420, sr_retail_qty: 36 },
+      { id: '80000000-0000-0000-0000-000000000003', company_id: TEX_ID, sku_code: 'SKU-HOODIE-CHR-L', barcode_uid: '890100100103', product_name: 'Heavy Fleece Hoodie v2 — Charcoal (L)', category: 'Outerwear', size_label: 'L', color_label: 'Charcoal', retail_price_bdt: 2100, wholesale_price_bdt: 1420, vat_rate_pct: 7.5, wh_bulk_qty: 350, sr_retail_qty: 28 },
+      { id: '80000000-0000-0000-0000-000000000004', company_id: TEX_ID, sku_code: 'SKU-OXFD-WHT-L', barcode_uid: '890100100104', product_name: 'Executive Oxford Shirt — White (L)', category: 'Woven', size_label: 'L', color_label: 'White', retail_price_bdt: 1850, wholesale_price_bdt: 1220, vat_rate_pct: 7.5, wh_bulk_qty: 500, sr_retail_qty: 40 },
+    ];
 
     this.appendAuditLog({
       company_id: ALL_GROUP_ID,

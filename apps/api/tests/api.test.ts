@@ -322,4 +322,78 @@ describe('ENTERPRISE LTD. ERP API — Phase 2 Integration Suite', () => {
     });
     assert.equal(immutableCheck.status, 422);
   });
+
+  it('handles WH-BULK -> SR-RETAIL transfer, Mushak 6.3 POS sale with balanced GL voucher, and Mushak 6.7 return', async () => {
+    const prods = await request('/pos/products', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(prods.status, 200);
+    assert.ok(prods.data.products.length >= 4);
+    const sku = prods.data.products[0];
+    const startBulk = sku.wh_bulk_qty;
+    const startRetail = sku.sr_retail_qty;
+
+    // 1. Transfer 20 units WH-BULK -> SR-RETAIL
+    const trf = await request('/pos/transfers', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        company_id: '10000000-0000-0000-0000-000000000001',
+        sku_id: sku.id,
+        from_warehouse: 'WH-BULK',
+        to_warehouse: 'SR-RETAIL',
+        quantity: 20,
+      }),
+    });
+    assert.equal(trf.status, 201);
+    assert.equal(trf.data.sku.wh_bulk_qty, startBulk - 20);
+    assert.equal(trf.data.sku.sr_retail_qty, startRetail + 20);
+
+    // 2. Complete Retail POS Sale (Mushak 6.3) for 4 units
+    const saleRes = await request('/pos/sales', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        company_id: '10000000-0000-0000-0000-000000000001',
+        sale_mode: 'RETAIL',
+        customer_name: 'Dhaka Flagship Walk-in',
+        payment_method: 'MFS',
+        items: [{ sku_id: sku.id, quantity: 4 }],
+      }),
+    });
+    assert.equal(saleRes.status, 201);
+    assert.equal(saleRes.data.sale.mushak_form, 'MUSHAK_6_3');
+    assert.equal(saleRes.data.gl_voucher.total_debit, saleRes.data.gl_voucher.total_credit);
+    assert.ok(saleRes.data.gl_voucher.total_debit > 0);
+
+    // 3. Process Mushak 6.7 Credit Note Return & verify balanced GL reversal
+    const retRes = await request(`/pos/sales/${saleRes.data.sale.id}/return`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ reason: 'Size exchange request' }),
+    });
+    assert.equal(retRes.status, 200);
+    assert.equal(retRes.data.sale.status, 'RETURNED');
+    assert.equal(retRes.data.sale.mushak_form, 'MUSHAK_6_7');
+    assert.equal(retRes.data.reversal_voucher.total_debit, retRes.data.reversal_voucher.total_credit);
+
+    // 4. Duplicate return must fail with 422 and AUDITOR cannot create POS sales
+    const dupRet = await request(`/pos/sales/${saleRes.data.sale.id}/return`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ reason: 'Duplicate return attempt' }),
+    });
+    assert.equal(dupRet.status, 422);
+
+    const audBlock = await request('/pos/sales', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${auditorToken}` },
+      body: JSON.stringify({
+        company_id: '10000000-0000-0000-0000-000000000001',
+        sale_mode: 'RETAIL',
+        items: [{ sku_id: sku.id, quantity: 1 }],
+      }),
+    });
+    assert.equal(audBlock.status, 403);
+  });
 });

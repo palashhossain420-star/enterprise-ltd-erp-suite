@@ -204,3 +204,31 @@ export const createAttachmentSchema = z.object({
   mime_type: z.string().min(3).max(120),
   file_size_bytes: z.number().int().min(0).max(25 * 1024 * 1024),
 });
+
+export const createPosTransferSchema = z.object({
+  company_id: z.string().min(1),
+  sku_id: z.string().min(1),
+  from_warehouse: z.enum(['WH-BULK', 'SR-RETAIL']).default('WH-BULK'),
+  to_warehouse: z.enum(['WH-BULK', 'SR-RETAIL']).default('SR-RETAIL'),
+  quantity: z.number().int().positive(),
+});
+
+export const createPosSaleSchema = z.object({
+  company_id: z.string().min(1),
+  sale_mode: z.enum(['RETAIL', 'WHOLESALE']).default('RETAIL'),
+  customer_name: z.string().min(2).max(140).default('Walk-in Customer'),
+  customer_phone: z.string().max(32).nullable().optional(),
+  payment_method: z.enum(['CASH', 'CARD', 'MFS', 'BANK']).default('CASH'),
+  items: z
+    .array(
+      z.object({
+        sku_id: z.string().min(1),
+        quantity: z.number().int().positive(),
+      })
+    )
+    .min(1, 'At least one item is required for a POS sale.'),
+});
+
+export const createPosReturnSchema = z.object({
+  reason: z.string().min(3).max(240).default('Customer return / Mushak 6.7 Credit Note'),
+});
