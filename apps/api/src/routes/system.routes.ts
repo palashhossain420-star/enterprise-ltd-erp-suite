@@ -71,6 +71,18 @@ systemRouter.get('/self-check', requireAuth, (_req, res) => {
       passed: db.getAuditLogs(10).length > 0,
       detail: `${db.getAuditLogs(500).length} append-only entries recorded`,
     },
+    {
+      id: 'pos-dual-warehouse',
+      name: 'Unified POS & Dual-Warehouse (WH-BULK / SR-RETAIL)',
+      passed: db.posProducts.length > 0,
+      detail: `${db.posProducts.length} SKUs · ${db.posTransfers.length} transfers · ${db.posSales.length} Mushak 6.3/6.7 invoices`,
+    },
+    {
+      id: 'hrm-biometric-payroll',
+      name: 'HRM Biometric IDs & Batch Payroll Engine',
+      passed: db.employees.length > 0 && db.employees.every((e) => Boolean(e.biometric_device_id)),
+      detail: `${db.employees.length} employees · ${db.attendanceLogs.length} punches · ${db.payrollRuns.length} payroll runs`,
+    },
   ];
 
   res.json({

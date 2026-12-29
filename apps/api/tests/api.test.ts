@@ -396,4 +396,13 @@ describe('ENTERPRISE LTD. ERP API — Phase 2 Integration Suite', () => {
     });
     assert.equal(audBlock.status, 403);
   });
+
+  it('passes all 8 System Self-Check diagnostics (GL, 34 Modules, 9 Roles, BD 2023, Production, Audit, POS, HRM)', async () => {
+    const res = await request('/system/self-check', {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.data.checks.length, 8);
+    assert.equal(res.data.all_passed, true);
+  });
 });

@@ -990,19 +990,28 @@ CREATE TABLE stock_transfers (
 );
 
 CREATE TABLE dual_sales_orders (
-    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    company_id          UUID NOT NULL REFERENCES companies(id),
-    order_no            VARCHAR(48) NOT NULL UNIQUE,
-    sales_channel       VARCHAR(24) NOT NULL CHECK (sales_channel IN ('RETAIL_POS', 'WHOLESALE', 'DEALERSHIP')),
-    source_location     VARCHAR(24) NOT NULL CHECK (source_location IN ('SR-RETAIL', 'WH-BULK')),
-    dealer_id           UUID REFERENCES dealers(id),
-    customer_name       VARCHAR(160) NOT NULL,
-    total_pcs           INTEGER NOT NULL CHECK (total_pcs > 0),
-    total_amount_usd    NUMERIC(18, 2) NOT NULL CHECK (total_amount_usd >= 0),
-    line_items          JSONB NOT NULL DEFAULT '[]'::jsonb,
-    status              approval_status NOT NULL DEFAULT 'POSTED',
-    created_by          UUID REFERENCES users(id),
-    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    company_id              UUID NOT NULL REFERENCES companies(id),
+    order_no                VARCHAR(48) NOT NULL UNIQUE,
+    mushak_form             VARCHAR(16) NOT NULL DEFAULT 'MUSHAK_6_3'
+                            CHECK (mushak_form IN ('MUSHAK_6_3', 'MUSHAK_6_7')),
+    sales_channel           VARCHAR(24) NOT NULL CHECK (sales_channel IN ('RETAIL_POS', 'WHOLESALE', 'DEALERSHIP')),
+    source_location         VARCHAR(24) NOT NULL CHECK (source_location IN ('SR-RETAIL', 'WH-BULK')),
+    dealer_id               UUID REFERENCES dealers(id),
+    customer_name           VARCHAR(160) NOT NULL,
+    payment_method          VARCHAR(16) NOT NULL DEFAULT 'CASH'
+                            CHECK (payment_method IN ('CASH', 'CARD', 'MFS', 'BANK')),
+    total_pcs               INTEGER NOT NULL CHECK (total_pcs > 0),
+    subtotal_bdt            NUMERIC(18, 2) NOT NULL DEFAULT 0 CHECK (subtotal_bdt >= 0),
+    vat_bdt                 NUMERIC(18, 2) NOT NULL DEFAULT 0 CHECK (vat_bdt >= 0),
+    grand_total_bdt         NUMERIC(18, 2) NOT NULL DEFAULT 0 CHECK (grand_total_bdt >= 0),
+    total_amount_usd        NUMERIC(18, 2) NOT NULL CHECK (total_amount_usd >= 0),
+    gl_voucher_no           VARCHAR(48),
+    return_credit_note_no   VARCHAR(48),
+    line_items              JSONB NOT NULL DEFAULT '[]'::jsonb,
+    status                  approval_status NOT NULL DEFAULT 'POSTED',
+    created_by              UUID REFERENCES users(id),
+    created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 COMMIT;
