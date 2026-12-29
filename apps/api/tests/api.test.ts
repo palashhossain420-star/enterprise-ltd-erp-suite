@@ -257,4 +257,69 @@ describe('ENTERPRISE LTD. ERP API — Phase 2 Integration Suite', () => {
     });
     assert.equal(blocked.status, 403);
   });
+
+  it('records biometric/HID attendance punch and posts balanced GL voucher on Payroll Run Maker-Checker completion', async () => {
+    // 1. Punch by Biometric Device ID (1145 -> Salma Akter / TEX-1001)
+    const punch = await request('/hrm/attendance/punch', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        identifier: '1145',
+        attendance_date: '2026-04-20',
+        scan_source: 'BIOMETRIC',
+        ot_hours: 2,
+      }),
+    });
+    assert.equal(punch.status, 201);
+    assert.equal(punch.data.log.employee_code, 'TEX-1001');
+    assert.equal(punch.data.log.status, 'PRESENT');
+
+    // 2. Create DRAFT Payroll Run for ENT-TEX
+    const createdRun = await request('/hrm/payroll/runs', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        company_id: '10000000-0000-0000-0000-000000000001',
+        payroll_month: '2026-04',
+        policy_code: 'BD_RMG_2023',
+        default_ot_hours: 12,
+      }),
+    });
+    assert.equal(createdRun.status, 201);
+    const run = createdRun.data.run;
+    assert.equal(run.status, 'DRAFT');
+    assert.ok(run.total_employees >= 5);
+    const channelSum = Number((run.total_bank_bdt + run.total_mfs_bdt + run.total_cash_bdt).toFixed(2));
+    assert.equal(channelSum, run.total_net_payable_bdt);
+
+    // 3. Walk Maker-Checker DRAFT -> CHECKED -> APPROVED -> POSTED
+    for (const next_status of ['CHECKED', 'APPROVED'] as const) {
+      const step = await request(`/hrm/payroll/runs/${run.id}/transition`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${adminToken}` },
+        body: JSON.stringify({ next_status }),
+      });
+      assert.equal(step.status, 200);
+      assert.equal(step.data.run.status, next_status);
+    }
+
+    const posted = await request(`/hrm/payroll/runs/${run.id}/transition`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ next_status: 'POSTED' }),
+    });
+    assert.equal(posted.status, 200);
+    assert.equal(posted.data.run.status, 'POSTED');
+    assert.ok(posted.data.run.gl_voucher_no);
+    assert.equal(posted.data.gl_voucher.total_debit, posted.data.gl_voucher.total_credit);
+    assert.ok(posted.data.gl_voucher.total_debit > 0);
+
+    // 4. Posted payroll run must be immutable
+    const immutableCheck = await request(`/hrm/payroll/runs/${run.id}/transition`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ next_status: 'REJECTED' }),
+    });
+    assert.equal(immutableCheck.status, 422);
+  });
 });

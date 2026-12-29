@@ -130,6 +130,21 @@ export const createHrFormSchema = z.object({
   effective_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
+export const attendancePunchSchema = z.object({
+  identifier: z.string().min(2).max(64),
+  attendance_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  scan_source: z.enum(['HID_BARCODE', 'BIOMETRIC', 'MANUAL']).default('HID_BARCODE'),
+  ot_hours: z.number().min(0).max(16).default(0),
+  remarks: z.string().max(240).nullable().optional(),
+});
+
+export const createPayrollRunSchema = z.object({
+  company_id: z.string().min(1),
+  payroll_month: z.string().regex(/^\d{4}-\d{2}$/, 'Use YYYY-MM payroll month format.'),
+  policy_code: z.enum(['BD_RMG_2023', 'BD_RMG_2018']).default('BD_RMG_2023'),
+  default_ot_hours: z.number().min(0).max(200).default(12),
+});
+
 export const createProductionHourlySchema = z.object({
   company_id: z.string().min(1),
   production_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

@@ -228,6 +228,41 @@ export interface HrIssuedForm {
   created_at: string;
 }
 
+export interface AttendanceLogRecord {
+  id: string;
+  company_id: string;
+  employee_id: string;
+  employee_code: string;
+  employee_name: string;
+  biometric_device_id: string | null;
+  attendance_date: string;
+  status: 'PRESENT' | 'ABSENT' | 'LEAVE' | 'INACTIVE';
+  check_in_at: string;
+  ot_hours: number;
+  scan_source: 'HID_BARCODE' | 'BIOMETRIC' | 'MANUAL';
+  remarks: string | null;
+}
+
+export interface PayrollRunRecord {
+  id: string;
+  company_id: string;
+  run_code: string;
+  payroll_month: string;
+  policy_code: 'BD_RMG_2023' | 'BD_RMG_2018';
+  total_employees: number;
+  total_gross_bdt: number;
+  total_ot_bdt: number;
+  total_bonus_bdt: number;
+  total_net_payable_bdt: number;
+  total_bank_bdt: number;
+  total_mfs_bdt: number;
+  total_cash_bdt: number;
+  status: ApprovalStatus;
+  gl_voucher_no: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
 export interface ProductionSection {
   section_code: string;
   section_name: string;
